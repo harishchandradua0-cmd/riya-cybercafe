@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RIYA MOBILE & CYBERCAFE</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, sans-serif; }
+        body { display: flex; height: 100vh; overflow: hidden; background-color: #f0f2f5; }
+        
+        /* Left Sidebar Menu */
+        .sidebar { width: 250px; background-color: #1e293b; color: white; padding: 15px; display: flex; flex-direction: column; justify-content: space-between; height: 100vh; }
+        .sidebar h2 { font-size: 16px; color: #38bdf8; margin-bottom: 10px; border-bottom: 1px solid #334155; padding-bottom: 10px; }
+        
+        /* Scrollable Menu List */
+        .menu-list { flex: 1; overflow-y: auto; padding-right: 4px; margin-bottom: 10px; }
+        .menu-list::-webkit-scrollbar { width: 5px; }
+        .menu-list::-webkit-scrollbar-thumb { background: #475569; border-radius: 4px; }
+        
+        .menu-item { display: block; text-decoration: none; color: white; padding: 8px 10px; margin-bottom: 5px; background: #334155; border-radius: 5px; font-size: 12.5px; transition: 0.2s; }
+        .menu-item:hover { background: #0284c7; }
+        
+        .contact-info { font-size: 11px; color: #cbd5e1; border-top: 1px solid #334155; padding-top: 10px; line-height: 1.5; }
+        .btn { display: block; text-align: center; padding: 7px; margin-top: 6px; border-radius: 4px; text-decoration: none; color: white; font-weight: bold; font-size: 12px; }
+        .wa-btn { background-color: #25D366; }
+        .call-btn { background-color: #0284c7; }
+
+        /* Main Dashboard Area */
+        .main { flex: 1; padding: 15px; overflow-y: auto; }
+        .topbar { background: white; padding: 10px 15px; border-radius: 6px; margin-bottom: 15px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); display: flex; justify-content: space-between; align-items: center; }
+        .topbar h1 { font-size: 18px; color: #0f172a; }
+        .topbar span { font-size: 12px; color: #16a34a; font-weight: bold; }
+
+        /* Service Cards Grid */
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+        .card { display: block; text-decoration: none; color: #0f172a; background: white; padding: 15px 10px; border-radius: 8px; text-align: center; box-shadow: 0 2px 4px rgba(0,0,0,0.08); transition: 0.2s; cursor: pointer; }
+        .card:hover { transform: translateY(-3px); box-shadow: 0 4px 10px rgba(0,0,0,0.15); }
+        .icon { font-size: 26px; margin-bottom: 6px; }
+        .card h3 { font-size: 13px; margin-bottom: 4px; }
+        .card p { font-size: 11px; color: #64748b; }
+
+        /* Highlighted Purple Cards */
+        .purple { background: linear-gradient(135deg, #4f46e5, #3730a3); color: white; }
+        .purple p { color: #e0e7ff; }
+.hidden { display: none !important; }
+#auth-screen { position: fixed; top: 0; left: 0; width: 100%; height: 100vh; background: #0f172a; display: flex; justify-content: center; align-items: center; z-index: 9999; }
+.auth-box { background: white; width: 340px; padding: 25px; border-radius: 10px; text-align: center; }
+.auth-box input { width: 100%; padding: 10px; margin-bottom: 10px; border: 1px solid #ccc; border-radius: 5px; }
+.auth-btn { width: 100%; padding: 10px; background: #0284c7; color: white; border: none; border-radius: 5px; font-weight: bold; cursor: pointer; }
+.otp-box { background: #fef08a; border: 1px dashed #ca8a04; color: #854d0e; padding: 8px; margin-bottom: 10px; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <h2>RIYA MOBILE & CYBERCAFE</h2>
+        
+        <div class="menu-list">
+            <a href="#" class="menu-item">🏠 Dashboard</a>
+            <a href="https://food.wb.gov.in/" target="_blank" class="menu-item">🌾 Ration Card (WBPDS)</a>
+            <a href="https://voters.eci.gov.in/" target="_blank" class="menu-item">🗳️ Voter Card</a>
+            <a href="https://eshram.gov.in" target="_blank" class="menu-item">👷 e-Shram Card</a>
+            <a href="https://banglarbhumi.gov.in" target="_blank" class="menu-item">🗺️ Banglar Bhumi</a>
+            <a href="https://utiitsl.com" target="_blank" class="menu-item">🪪 UTIITSL PAN Card</a>
+            <a href="https://onlineservices.proteantech.in/paam/endUserRegisterContact.html" target="_blank" class="menu-item">🪪 NSDL PAN Card</a>
+            <a href="https://passportindia.gov.in" target="_blank" class="menu-item">🛂 Passport Seva</a>
+            <a href="https://irctc.co.in" target="_blank" class="menu-item">🚆 IRCTC Ticket</a>
+            <a href="https://licindia.in" target="_blank" class="menu-item">☂️ Life Insurance (LIC)</a>
+            <a href="https://uidai.gov.in" target="_blank" class="menu-item">🆔 Aadhaar Card</a>
+            <a href="https://edistrict.wb.gov.in/portal/" target="_blank" class="menu-item">📄 Income Certificate</a>
+            <a href="https://oasis.gov.in" target="_blank" class="menu-item">🎓 SC/ST/OBC Scholarship</a>
+            <a href="https://castcertificatewb.gov.in" target="_blank" class="menu-item">📜 SC/ST/OBC Certificate</a>
+            <a href="https://employmentbankwb.gov.in" target="_blank" class="menu-item">💼 Employment Bank</a>
+            <a href="https://wbmdfcscholarship.in" target="_blank" class="menu-item">📚 Aikyashree Scholarship</a>
+            <a href="https://https://pcc.wb.gov.in/" target="_blank" class="menu-item">👮 Police Clearance (PCC)</a>
+            <a href="https://ezeepay.app" target="_blank" class="menu-item">💳 EzeePay Login</a>
+            <a href="https://spicemoney.com" target="_blank" class="menu-item">🌶️ Spice Money Login</a>
+            <a href="https://https://janma-mrityutathya.wb.gov.in/verifycertificate" target="_blank" class="menu-item">👶 Birth & Death Certificate</a>
+            <a href="https://abc.gov.in" target="_blank" class="menu-item">🆔 ABC ID Portal</a>
+            <a href="https://csc.gov.in" target="_blank" class="menu-item">💻 CSC ID Login</a>
+            <a href="https://www.incometax.gov.in/iec/foportal/" target="_blank" class="menu-item">💰 Income Tax</a>
+            <a href="https://atpan.co.in" target="_blank" class="menu-item">🪪 First PAN Card</a>
+            <a href="https://https://socialregistry.wb.gov.in/" target="_blank" class="menu-item">🍲 Annapurna / Social Registry</a>
+            <a href="https://wbfr.agristack.gov.in/farmer-registry-wb/#/" target="_blank" class="menu-item">🚜 Farmer ID (WB)</a>
+            <a href="https://epaddy.wb.gov.in/" target="_blank" class="menu-item">🌾 Kisan Mandi (e-Paddy)</a>
+            <a href="https://krishakbandhu.wb.gov.in/farmer_search" target="_blank" class="menu-item">🌱 Krishak Bandhu</a>
+            <a href="https://beneficiary.nha.gov.in/" target="_blank" class="menu-item">🏥 Ayushman Bharat</a>
+            <a href="https://abdm.gov.in" target="_blank" class="menu-item">🩺 ABHA Card</a>
+            <a href="https://pmkisan.gov.in/" target="_blank" class="menu-item">🚜 PM Kisan Samman Nidhi</a>
+            <a href="https://crsorgi.gov.in" target="_blank" class="menu-item">📄 Digital Birth Certificate</a>
+            <a href="https://ilovepdf.com" target="_blank" class="menu-item">📑 iLovePDF</a>
+            <a href="https://photoroom.com" target="_blank" class="menu-item">🖼️ Background Remove</a>
+            <a href="https://canva.com" target="_blank" class="menu-item">🎨 Canva Design</a>
+            <a href="https://picsart.com" target="_blank" class="menu-item">✨ Picsart Editor</a>
+        </div>
+
+        <div class="contact-info">
+            <strong>Address:</strong><br>
+            LAKHICHAK, KHARAGPUR,<br>
+            PASCHIM MEDINIPUR - 721301<br>
+            <strong>Mobile:</strong> 7001582556
+            <a href="tel:+917001582556" class="btn call-btn">📞 Call Now</a>
+            <a href="https://wa.me" class="btn wa-btn" target="_blank">💬 WhatsApp</a>
+        </div>
+    </div>
+
+    <div class="main">
+<button onclick="doLogout()" style="background:#ef4444; color:white; border:none; padding:6px 12px; border-radius:5px; cursor:pointer; font-weight:bold; font-size:12px;">Logout</button>
+        <div class="topbar">
+            <h1>Our Services</h1>
+            <span>● Shop Open Now</span>
+<div onclick="openProfile()" title="Click to edit profile" style="display:flex; align-items:center; gap:8px; cursor:pointer; background:#e0f2fe; padding:4px 12px 4px 5px; border-radius:20px; border:1px solid #bae6fd;">
+    <img id="top-pic" src="data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 24 24' fill='%230284c7'><path d='M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z'/></svg>" style="width:30px; height:30px; border-radius:50%; object-fit:cover; background:white; border:1px solid #0284c7;">
+    <span id="show-name" style="font-weight:bold; color:#0369a1; font-size:13px;">User</span>
+</div>
+
+        <div class="grid">
+            <!-- ডানদিকের বক্সগুলোর তথ্য দিলে এখানে যোগ হবে -->
+<!-- মাঝখানের ফাঁকা জায়গার জন্য সুন্দর ড্যাশবোর্ড প্যানেল -->
+        <div style="width: 100%; max-width: 900px; margin: 0 auto;">
+            
+            <!-- ১. ওয়েলকাম ব্যানার ও লাইভ ঘড়ি -->
+            <div style="background: linear-gradient(135deg, #1e293b, #0284c7); color: white; padding: 25px; border-radius: 12px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 4px 15px rgba(0,0,0,0.1); margin-bottom: 20px;">
+                <div>
+                    <h2 style="font-size: 22px; margin-bottom: 5px;">Welcome to RIYA MOBILE & CYBERCAFE</h2>
+                    <p style="font-size: 13px; color: #e0f2fe;">Lakhichak, Kharagpur, Paschim Medinipur - 721301</p>
+                </div>
+                <div style="text-align: right; background: rgba(255,255,255,0.15); padding: 10px 18px; border-radius: 8px;">
+                    <div id="live-clock" style="font-size: 20px; font-weight: bold;">00:00:00</div>
+                    <div id="live-date" style="font-size: 12px; color: #e0f2fe;">Loading date...</div>
+                </div>
+            </div>
+
+            <!-- ২. বামপাশের সার্ভিস খোঁজার সার্চ বক্স -->
+            <div style="background: white; padding: 20px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); margin-bottom: 20px;">
+                <h3 style="font-size: 15px; color: #1e293b; margin-bottom: 10px;">🔍 Quick Service Search (সার্ভিস খুঁজুন)</h3>
+                <input type="text" id="service-search" onkeyup="filterMenu()" placeholder="এখানে সার্ভিসের নাম লিখুন (যেমন: PAN, Voter, Ration, Aadhaar, Land)..." style="width: 100%; padding: 12px 15px; border: 2px solid #cbd5e1; border-radius: 8px; font-size: 14px; outline: none;">
+            </div>
+
+            <!-- ৩. কাজের হিসাব বা অ্যাপ্লিকেশন নম্বর লিখে রাখার নোটপ্যাড -->
+            <div style="background: white; padding: 20px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.08);">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                    <h3 style="font-size: 15px; color: #1e293b;">📝 Quick Work Notepad (কাজের নোট বা আইডি লিখে রাখুন)</h3>
+                    <button onclick="saveWorkNote()" style="background: #16a34a; color: white; border: none; padding: 6px 14px; border-radius: 5px; font-size: 12px; font-weight: bold; cursor: pointer;">Save Note</button>
+                </div>
+                <textarea id="work-note" rows="5" placeholder="কাস্টমারের অ্যাপ্লিকেশন নম্বর, মোবাইল নম্বর বা কাজের হিসাব এখানে লিখে সেভ করে রাখতে পারেন..." style="width: 100%; padding: 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 13px; resize: vertical;"></textarea>
+            </div>
+
+        </div>
+
+        <script>
+            // লাইভ ঘড়ি ও তারিখ চালু রাখা
+            setInterval(function() {
+                var now = new Date();
+                document.getElementById('live-clock').innerText = now.toLocaleTimeString();
+                document.getElementById('live-date').innerText = now.toDateString();
+            }, 1000);
+
+            // বামপাশের মেনু সার্চ করা
+            function filterMenu() {
+                var input = document.getElementById('service-search').value.toLowerCase();
+                var items = document.getElementsByClassName('menu-item');
+                for (var i = 0; i < items.length; i++) {
+                    var text = items[i].innerText.toLowerCase();
+                    items[i].style.display = text.includes(input) ? "block" : "none";
+                }
+            }
+
+            // নোট সেভ ও লোড করা
+            document.getElementById('work-note').value = localStorage.getItem('riya_work_note') || "";
+            function saveWorkNote() {
+                localStorage.setItem('riya_work_note', document.getElementById('work-note').value);
+                alert("নোট সেভ হয়েছে!");
+            }
+        </script>
+        </div>
+    </div>
+
+<div id="auth-screen">
+    <div class="auth-box">
+        <h3 style="margin-bottom:15px;">RIYA MOBILE & CYBERCAFE</h3>
+        
+        <div id="login-view">
+            <input type="text" id="l-mob" placeholder="Mobile Number">
+            <input type="password" id="l-pass" placeholder="Password">
+            <button class="auth-btn" onclick="doLogin()">Login</button>
+            <p style="margin-top:10px; font-size:12px;">
+                <a href="#" onclick="showBox('forgot-view')">Forgot Password?</a> | 
+                <a href="#" onclick="showBox('signup-view')">Sign Up</a>
+            </p>
+        </div>
+
+        <div id="signup-view" class="hidden">
+            <input type="text" id="s-name" placeholder="Full Name">
+            <input type="text" id="s-mob" placeholder="Mobile Number">
+            <input type="password" id="s-pass" placeholder="Create Password">
+            <button class="auth-btn" onclick="doSignUp()">Create Account</button>
+            <p style="margin-top:10px; font-size:12px;"><a href="#" onclick="showBox('login-view')">Back to Login</a></p>
+        </div>
+
+        <div id="forgot-view" class="hidden">
+            <div id="f-step1">
+                <input type="text" id="f-mob" placeholder="Registered Mobile Number">
+                <button class="auth-btn" onclick="getOTP()">Show OTP on Screen</button>
+            </div>
+            <div id="f-step2" class="hidden">
+                <div class="otp-box" id="otp-text">OTP: ----</div>
+                <input type="text" id="f-otp" placeholder="Enter OTP">
+                <input type="password" id="f-newpass" placeholder="New Password">
+                <button class="auth-btn" onclick="resetPass()">Change Password</button>
+            </div>
+            <p style="margin-top:10px; font-size:12px;"><a href="#" onclick="showBox('login-view')">Back to Login</a></p>
+        </div>
+    </div>
+</div>
+<script>
+var currentOTP = 0, targetMob = "";
+window.onload = function() {
+    var u = JSON.parse(localStorage.getItem('riya_user'));
+    if (u) {
+        document.getElementById('auth-screen').classList.add('hidden');
+        document.getElementById('show-name').innerText = "👤 " + u.name;
+    }
+};
+function showBox(id) {
+    ['login-view','signup-view','forgot-view'].forEach(v => document.getElementById(v).classList.add('hidden'));
+    document.getElementById(id).classList.remove('hidden');
+    document.getElementById('f-step1').classList.remove('hidden');
+    document.getElementById('f-step2').classList.add('hidden');
+}
+function doSignUp() {
+    var n = document.getElementById('s-name').value, m = document.getElementById('s-mob').value, p = document.getElementById('s-pass').value;
+    if(!n || !m || !p) return alert("সব ঘর পূরণ করুন!");
+    localStorage.setItem('acc_' + m, JSON.stringify({name: n, mob: m, pass: p}));
+    alert("সাইন আপ সফল! লগইন করুন।"); showBox('login-view');
+}
+function doLogin() {
+    var m = document.getElementById('l-mob').value, p = document.getElementById('l-pass').value;
+    var d = JSON.parse(localStorage.getItem('acc_' + m));
+    if(d && d.pass === p) {
+        localStorage.setItem('riya_user', JSON.stringify(d));
+        document.getElementById('auth-screen').classList.add('hidden');
+        document.getElementById('show-name').innerText = "👤 " + d.name;
+    } else alert("ভুল তথ্য!");
+}
+function getOTP() {
+    var m = document.getElementById('f-mob').value;
+    if(!localStorage.getItem('acc_' + m)) return alert("নম্বরটি রেজিস্টার করা নেই!");
+    targetMob = m; currentOTP = Math.floor(1000 + Math.random() * 9000);
+    document.getElementById('f-step1').classList.add('hidden');
+    document.getElementById('f-step2').classList.remove('hidden');
+    document.getElementById('otp-text').innerText = "Screen OTP: " + currentOTP;
+}
+function resetPass() {
+    if(document.getElementById('f-otp').value != currentOTP) return alert("ভুল OTP!");
+    var d = JSON.parse(localStorage.getItem('acc_' + targetMob));
+    d.pass = document.getElementById('f-newpass').value;
+    localStorage.setItem('acc_' + targetMob, JSON.stringify(d));
+    alert("পাসওয়ার্ড পরিবর্তন হয়েছে!"); showBox('login-view');
+}
+function doLogout() {
+    localStorage.removeItem('riya_user');
+    document.getElementById('auth-screen').classList.remove('hidden');
+}
+</script>
+<!-- PROFILE PICTURE & DETAILS POPUP -->
+<div id="profile-modal" class="hidden" style="position:fixed; top:0; left:0; width:100%; height:100vh; background:rgba(0,0,0,0.6); display:flex; justify-content:center; align-items:center; z-index:9999;">
+    <div style="background:white; width:370px; max-height:92vh; overflow-y:auto; padding:22px; border-radius:12px; box-shadow:0 5px 20px rgba(0,0,0,0.3);">
+        <h3 style="margin-bottom:12px; color:#1e293b; text-align:center;">Profile Picture & Details</h3>
+        
+        <!-- Profile Picture Box -->
+        <div style="text-align:center; margin-bottom:15px; background:#f8fafc; padding:12px; border-radius:8px; border:1px dashed #cbd5e1;">
+            <img id="p-preview" src="data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 24 24' fill='%230284c7'><path d='M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z'/></svg>" style="width:85px; height:85px; border-radius:50%; object-fit:cover; border:3px solid #0284c7; background:white; margin-bottom:8px;"><br>
+            <label for="p-photo-input" style="background:#0284c7; color:white; padding:6px 14px; border-radius:5px; font-size:12px; cursor:pointer; font-weight:bold; display:inline-block;">📷 Upload Profile Picture</label>
+            <input type="file" id="p-photo-input" accept="image/*" onchange="previewPhoto(event)" style="display:none;">
+        </div>
+
+        <div style="text-align:left; font-size:12px; color:#334155;">
+            <label style="font-weight:bold;">Name:</label>
+            <input type="text" id="p-name" style="width:100%; padding:8px; margin:3px 0 8px; border:1px solid #cbd5e1; border-radius:5px;">
+
+            <label style="font-weight:bold;">Mobile Number:</label>
+            <input type="text" id="p-mob" style="width:100%; padding:8px; margin:3px 0 8px; border:1px solid #cbd5e1; border-radius:5px;">
+
+            <label style="font-weight:bold;">Gmail:</label>
+            <input type="email" id="p-email" style="width:100%; padding:8px; margin:3px 0 8px; border:1px solid #cbd5e1; border-radius:5px;">
+
+            <label style="font-weight:bold;">District:</label>
+            <input type="text" id="p-dist" style="width:100%; padding:8px; margin:3px 0 8px; border:1px solid #cbd5e1; border-radius:5px;">
+
+            <label style="font-weight:bold;">Police Station:</label>
+            <input type="text" id="p-ps" style="width:100%; padding:8px; margin:3px 0 8px; border:1px solid #cbd5e1; border-radius:5px;">
+
+            <label style="font-weight:bold;">Pincode:</label>
+            <input type="text" id="p-pin" style="width:100%; padding:8px; margin:3px 0 8px; border:1px solid #cbd5e1; border-radius:5px;">
+
+            <label style="font-weight:bold; color:#dc2626;">New Password (Optional):</label>
+            <input type="password" id="p-pass" placeholder="Leave blank to keep old password" style="width:100%; padding:8px; margin:3px 0 12px; border:1px solid #cbd5e1; border-radius:5px;">
+        </div>
+        
+        <button onclick="saveFullProfile()" style="width:100%; padding:10px; background:#16a34a; color:white; border:none; border-radius:5px; font-weight:bold; cursor:pointer; margin-bottom:6px;">Save Profile</button>
+        <button onclick="closeProfile()" style="width:100%; padding:8px; background:#64748b; color:white; border:none; border-radius:5px; cursor:pointer;">Close</button>
+    </div>
+</div>
+
+<script>
+var defaultAvatar = "data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 24 24' fill='%230284c7'><path d='M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z'/></svg>";
+var tempPhotoData = "";
+
+// পেজ লোড হলে ওপরে ছবি ও নাম দেখানো
+window.addEventListener('load', function() {
+    var u = JSON.parse(localStorage.getItem('riya_user'));
+    if (u) {
+        document.getElementById('show-name').innerText = u.name;
+        document.getElementById('top-pic').src = u.pic ? u.pic : defaultAvatar;
+    }
+});
+
+function previewPhoto(event) {
+    var file = event.target.files[0];
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function(e) {
+        var img = new Image();
+        img.onload = function() {
+            var canvas = document.createElement('canvas');
+            var max = 200;
+            var scale = max / Math.max(img.width, img.height);
+            canvas.width = img.width * scale;
+            canvas.height = img.height * scale;
+            canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+            tempPhotoData = canvas.toDataURL('image/jpeg', 0.85);
+            document.getElementById('p-preview').src = tempPhotoData;
+        };
+        img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+}
+
+function openProfile() {
+    var u = JSON.parse(localStorage.getItem('riya_user'));
+    if (!u) return;
+    tempPhotoData = u.pic || "";
+    document.getElementById('p-preview').src = u.pic ? u.pic : defaultAvatar;
+    document.getElementById('p-name').value = u.name || "";
+    document.getElementById('p-mob').value = u.mob || "";
+    document.getElementById('p-email').value = u.email || "";
+    document.getElementById('p-dist').value = u.dist || "";
+    document.getElementById('p-ps').value = u.ps || "";
+    document.getElementById('p-pin').value = u.pin || "";
+    document.getElementById('p-pass').value = "";
+    document.getElementById('profile-modal').classList.remove('hidden');
+}
+
+function closeProfile() {
+    document.getElementById('profile-modal').classList.add('hidden');
+}
+
+function saveFullProfile() {
+    var oldUser = JSON.parse(localStorage.getItem('riya_user'));
+    var newName = document.getElementById('p-name').value.trim();
+    var newMob = document.getElementById('p-mob').value.trim();
+
+    if (!newName || !newMob) return alert("নাম এবং মোবাইল নম্বর অবশ্যই দিতে হবে!");
+
+    var accData = JSON.parse(localStorage.getItem('acc_' + oldUser.mob)) || oldUser;
+    if (oldUser.mob !== newMob) {
+        if (localStorage.getItem('acc_' + newMob)) return alert("এই নম্বরটি আগেই ব্যবহার করা হয়েছে!");
+        localStorage.removeItem('acc_' + oldUser.mob);
+    }
+
+    accData.name = newName;
+    accData.mob = newMob;
+    accData.email = document.getElementById('p-email').value.trim();
+    accData.dist = document.getElementById('p-dist').value.trim();
+    accData.ps = document.getElementById('p-ps').value.trim();
+    accData.pin = document.getElementById('p-pin').value.trim();
+    if (tempPhotoData) accData.pic = tempPhotoData;
+    
+    var newPass = document.getElementById('p-pass').value.trim();
+    if (newPass) accData.pass = newPass;
+
+    localStorage.setItem('acc_' + newMob, JSON.stringify(accData));
+    localStorage.setItem('riya_user', JSON.stringify(accData));
+    
+    document.getElementById('show-name').innerText = accData.name;
+    document.getElementById('top-pic').src = accData.pic ? accData.pic : defaultAvatar;
+
+    alert("Profile Picture ও তথ্য সেভ হয়েছে!");
+    closeProfile();
+}
+</script>
+</body>
+</html>
