@@ -179,43 +179,58 @@
 
 <div id="auth-screen">
     <div class="auth-box">
-        <h3 style="margin-bottom:15px;">RIYA MOBILE & CYBERCAFE</h3>
+        <h3 style="margin-bottom:15px; color:#0f172a;">RIYA MOBILE & CYBERCAFE</h3>
         
+        <!-- ১. SIGN IN (Mobile বা Gmail দিয়ে লগইন) -->
         <div id="login-view">
-            <input type="text" id="l-mob" placeholder="Mobile Number">
-            <input type="password" id="l-pass" placeholder="Password">
-            <button class="auth-btn" onclick="doLogin()">Login</button>
+            <input type="text" id="l-id" placeholder="Mobile Number or Gmail">
+            <div style="position:relative; margin-bottom:10px;">
+                <input type="password" id="l-pass" placeholder="Password" style="margin:0; padding-right:35px;">
+                <span onclick="eye('l-pass', this)" style="position:absolute; right:10px; top:50%; transform:translateY(-50%); cursor:pointer;">👁️</span>
+            </div>
+            <button class="auth-btn" onclick="doLogin()">Sign In</button>
             <p style="margin-top:10px; font-size:12px;">
-                <a href="#" onclick="showBox('forgot-view')">Forgot Password?</a> | 
-                <a href="#" onclick="showBox('signup-view')">Sign Up</a>
+                <a href="#" onclick="showBox('forgot-view')" style="color:#dc2626;">Forgot Password?</a> | 
+                <a href="#" onclick="showBox('signup-view')" style="color:#0284c7;">Sign Up</a>
             </p>
         </div>
 
+        <!-- ২. SIGN UP (Name, Mobile, Gmail, Password) -->
         <div id="signup-view" class="hidden">
             <input type="text" id="s-name" placeholder="Full Name">
             <input type="text" id="s-mob" placeholder="Mobile Number">
-            <input type="password" id="s-pass" placeholder="Create Password">
-            <button class="auth-btn" onclick="doSignUp()">Create Account</button>
-            <p style="margin-top:10px; font-size:12px;"><a href="#" onclick="showBox('login-view')">Back to Login</a></p>
+            <input type="email" id="s-email" placeholder="Gmail (name@gmail.com)">
+            <div style="position:relative; margin-bottom:10px;">
+                <input type="password" id="s-pass" placeholder="Create Password" style="margin:0; padding-right:35px;">
+                <span onclick="eye('s-pass', this)" style="position:absolute; right:10px; top:50%; transform:translateY(-50%); cursor:pointer;">👁️</span>
+            </div>
+            <button class="auth-btn" onclick="doSignUp()">Sign Up</button>
+            <p style="margin-top:10px; font-size:12px;"><a href="#" onclick="showBox('login-view')">Back to Sign In</a></p>
         </div>
 
+        <!-- ৩. FORGET PASSWORD (স্ক্রিনে কোড দেখাবে) -->
         <div id="forgot-view" class="hidden">
             <div id="f-step1">
-                <input type="text" id="f-mob" placeholder="Registered Mobile Number">
-                <button class="auth-btn" onclick="getOTP()">Show OTP on Screen</button>
+                <input type="text" id="f-id" placeholder="Registered Mobile or Gmail">
+                <button class="auth-btn" onclick="getOTP()">Show Code on Screen</button>
             </div>
             <div id="f-step2" class="hidden">
-                <div class="otp-box" id="otp-text">OTP: ----</div>
-                <input type="text" id="f-otp" placeholder="Enter OTP">
-                <input type="password" id="f-newpass" placeholder="New Password">
+                <div class="otp-box" id="otp-text">Computer Code: ----</div>
+                <input type="text" id="f-otp" placeholder="Enter Code">
+                <div style="position:relative; margin-bottom:10px;">
+                    <input type="password" id="f-newpass" placeholder="New Password" style="margin:0; padding-right:35px;">
+                    <span onclick="eye('f-newpass', this)" style="position:absolute; right:10px; top:50%; transform:translateY(-50%); cursor:pointer;">👁️</span>
+                </div>
                 <button class="auth-btn" onclick="resetPass()">Change Password</button>
             </div>
-            <p style="margin-top:10px; font-size:12px;"><a href="#" onclick="showBox('login-view')">Back to Login</a></p>
+            <p style="margin-top:10px; font-size:12px;"><a href="#" onclick="showBox('login-view')">Back to Sign In</a></p>
         </div>
     </div>
 </div>
+
 <script>
-var currentOTP = 0, targetMob = "";
+var currentOTP = 0, targetKey = "";
+
 window.onload = function() {
     var u = JSON.parse(localStorage.getItem('riya_user'));
     if (u) {
@@ -223,47 +238,82 @@ window.onload = function() {
         document.getElementById('show-name').innerText = "👤 " + u.name;
     }
 };
+
+function eye(id, el) {
+    var inp = document.getElementById(id);
+    inp.type = inp.type === "password" ? "text" : "password";
+    el.innerText = inp.type === "text" ? "🙈" : "👁️";
+}
+
 function showBox(id) {
-    ['login-view','signup-view','forgot-view'].forEach(v => document.getElementById(v).classList.add('hidden'));
+    ['login-view','signup-view','forgot-view'].forEach(function(v){ document.getElementById(v).classList.add('hidden'); });
     document.getElementById(id).classList.remove('hidden');
     document.getElementById('f-step1').classList.remove('hidden');
     document.getElementById('f-step2').classList.add('hidden');
 }
+
+function findUser(val) {
+    val = val.trim().toLowerCase();
+    for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (k.indexOf('acc_') === 0) {
+            var d = JSON.parse(localStorage.getItem(k));
+            if (d.mob === val || (d.email && d.email.toLowerCase() === val)) return { key: k, data: d };
+        }
+    }
+    return null;
+}
+
 function doSignUp() {
-    var n = document.getElementById('s-name').value, m = document.getElementById('s-mob').value, p = document.getElementById('s-pass').value;
-    if(!n || !m || !p) return alert("সব ঘর পূরণ করুন!");
-    localStorage.setItem('acc_' + m, JSON.stringify({name: n, mob: m, pass: p}));
-    alert("সাইন আপ সফল! লগইন করুন।"); showBox('login-view');
+    var n = document.getElementById('s-name').value.trim();
+    var m = document.getElementById('s-mob').value.trim();
+    var e = document.getElementById('s-email').value.trim().toLowerCase();
+    var p = document.getElementById('s-pass').value.trim();
+    if(!n || !m || !e || !p) return alert("Name, Mobile, Gmail এবং Password দিন!");
+    if(findUser(m) || findUser(e)) return alert("এই Mobile বা Gmail আগেই রেজিস্টার করা আছে!");
+    localStorage.setItem('acc_' + m, JSON.stringify({name: n, mob: m, email: e, pass: p}));
+    alert("Sign Up সফল! এবার Sign In করুন।"); showBox('login-view');
 }
+
 function doLogin() {
-    var m = document.getElementById('l-mob').value, p = document.getElementById('l-pass').value;
-    var d = JSON.parse(localStorage.getItem('acc_' + m));
-    if(d && d.pass === p) {
-        localStorage.setItem('riya_user', JSON.stringify(d));
+    var id = document.getElementById('l-id').value.trim();
+    var p = document.getElementById('l-pass').value.trim();
+    var u = findUser(id);
+    if(u && u.data.pass === p) {
+        localStorage.setItem('riya_user', JSON.stringify(u.data));
         document.getElementById('auth-screen').classList.add('hidden');
-        document.getElementById('show-name').innerText = "👤 " + d.name;
-    } else alert("ভুল তথ্য!");
+        document.getElementById('show-name').innerText = "👤 " + u.data.name;
+    } else alert("ভুল Mobile/Gmail অথবা Password!");
 }
+
 function getOTP() {
-    var m = document.getElementById('f-mob').value;
-    if(!localStorage.getItem('acc_' + m)) return alert("নম্বরটি রেজিস্টার করা নেই!");
-    targetMob = m; currentOTP = Math.floor(1000 + Math.random() * 9000);
+    var id = document.getElementById('f-id').value.trim();
+    var u = findUser(id);
+    if(!u) return alert("এই Mobile বা Gmail রেজিস্টার করা নেই!");
+    targetKey = u.key; currentOTP = Math.floor(1000 + Math.random() * 9000);
     document.getElementById('f-step1').classList.add('hidden');
     document.getElementById('f-step2').classList.remove('hidden');
-    document.getElementById('otp-text').innerText = "Screen OTP: " + currentOTP;
+    document.getElementById('otp-text').innerText = "Computer Code: " + currentOTP;
 }
+
 function resetPass() {
-    if(document.getElementById('f-otp').value != currentOTP) return alert("ভুল OTP!");
-    var d = JSON.parse(localStorage.getItem('acc_' + targetMob));
-    d.pass = document.getElementById('f-newpass').value;
-    localStorage.setItem('acc_' + targetMob, JSON.stringify(d));
+    if(document.getElementById('f-otp').value.trim() != currentOTP) return alert("ভুল কোড!");
+    var np = document.getElementById('f-newpass').value.trim();
+    if(!np) return alert("নতুন পাসওয়ার্ড লিখুন!");
+    var d = JSON.parse(localStorage.getItem(targetKey));
+    d.pass = np;
+    localStorage.setItem(targetKey, JSON.stringify(d));
     alert("পাসওয়ার্ড পরিবর্তন হয়েছে!"); showBox('login-view');
 }
+
 function doLogout() {
     localStorage.removeItem('riya_user');
     document.getElementById('auth-screen').classList.remove('hidden');
 }
 </script>
+ 
+        
+
 <!-- PROFILE PICTURE & DETAILS POPUP -->
 <div id="profile-modal" class="hidden" style="position:fixed; top:0; left:0; width:100%; height:100vh; background:rgba(0,0,0,0.6); display:flex; justify-content:center; align-items:center; z-index:9999;">
     <div style="background:white; width:370px; max-height:92vh; overflow-y:auto; padding:22px; border-radius:12px; box-shadow:0 5px 20px rgba(0,0,0,0.3);">
