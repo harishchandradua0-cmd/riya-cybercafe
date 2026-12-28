@@ -105,78 +105,114 @@
         </div>
     </div>
 
-    <div class="main">
-<button onclick="doLogout()" style="background:#ef4444; color:white; border:none; padding:6px 12px; border-radius:5px; cursor:pointer; font-weight:bold; font-size:12px;">Logout</button>
-        <div class="topbar">
-            <h1>Our Services</h1>
-            <span>● Shop Open Now</span>
-<div onclick="openProfile()" title="Click to edit profile" style="display:flex; align-items:center; gap:8px; cursor:pointer; background:#e0f2fe; padding:4px 12px 4px 5px; border-radius:20px; border:1px solid #bae6fd;">
-    <img id="top-pic" src="data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 24 24' fill='%230284c7'><path d='M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z'/></svg>" style="width:30px; height:30px; border-radius:50%; object-fit:cover; background:white; border:1px solid #0284c7;">
-    <span id="show-name" style="font-weight:bold; color:#0369a1; font-size:13px;">User</span>
-</div>
-
-        <div class="grid">
-            <!-- ডানদিকের বক্সগুলোর তথ্য দিলে এখানে যোগ হবে -->
-<!-- মাঝখানের ফাঁকা জায়গার জন্য সুন্দর ড্যাশবোর্ড প্যানেল -->
-        <div style="width: 100%; max-width: 900px; margin: 0 auto;">
-            
-            <!-- ১. ওয়েলকাম ব্যানার ও লাইভ ঘড়ি -->
-            <div style="background: linear-gradient(135deg, #1e293b, #0284c7); color: white; padding: 25px; border-radius: 12px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 4px 15px rgba(0,0,0,0.1); margin-bottom: 20px;">
-                <div>
-                    <h2 style="font-size: 22px; margin-bottom: 5px;">Welcome to RIYA MOBILE & CYBERCAFE</h2>
-                    <p style="font-size: 13px; color: #e0f2fe;">Lakhichak, Kharagpur, Paschim Medinipur - 721301</p>
-                </div>
-                <div style="text-align: right; background: rgba(255,255,255,0.15); padding: 10px 18px; border-radius: 8px;">
-                    <div id="live-clock" style="font-size: 20px; font-weight: bold;">00:00:00</div>
-                    <div id="live-date" style="font-size: 12px; color: #e0f2fe;">Loading date...</div>
-                </div>
+   <div class="main" style="flex: 1; padding: 15px 20px; overflow-y: auto; background: #f1f5f9;">
+        <!-- উপরের বার: বাম কোণায় Profile, মাঝখানে Title, ডান কোণায় Logout -->
+        <div class="topbar" style="display: flex; justify-content: space-between; align-items: center; background: white; padding: 10px 18px; border-radius: 8px; margin-bottom: 15px; box-shadow: 0 2px 5px rgba(0,0,0,0.06);">
+            <div onclick="openProfile()" title="Click to edit profile" style="display:flex; align-items:center; gap:8px; cursor:pointer; background:#e0f2fe; padding:4px 14px 4px 5px; border-radius:25px; border:1px solid #bae6fd;">
+                <img id="top-pic" src="data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 24 24' fill='%230284c7'><path d='M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z'/></svg>" style="width:30px; height:30px; border-radius:50%; object-fit:cover; background:white; border:1px solid #0284c7;">
+                <span id="show-name" style="font-weight:bold; color:#0369a1; font-size:13px;">User</span>
             </div>
 
-            <!-- ২. বামপাশের সার্ভিস খোঁজার সার্চ বক্স -->
-            <div style="background: white; padding: 20px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); margin-bottom: 20px;">
-                <h3 style="font-size: 15px; color: #1e293b; margin-bottom: 10px;">🔍 Quick Service Search (সার্ভিস খুঁজুন)</h3>
-                <input type="text" id="service-search" onkeyup="filterMenu()" placeholder="এখানে সার্ভিসের নাম লিখুন (যেমন: PAN, Voter, Ration, Aadhaar, Land)..." style="width: 100%; padding: 12px 15px; border: 2px solid #cbd5e1; border-radius: 8px; font-size: 14px; outline: none;">
+            <div style="text-align: center;">
+                <h1 style="font-size: 17px; color: #0f172a;">Our Services <span style="font-size: 12px; color: #16a34a; margin-left: 8px;">● Shop Open Now</span></h1>
             </div>
 
-            <!-- ৩. কাজের হিসাব বা অ্যাপ্লিকেশন নম্বর লিখে রাখার নোটপ্যাড -->
-            <div style="background: white; padding: 20px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.08);">
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
-                    <h3 style="font-size: 15px; color: #1e293b;">📝 Quick Work Notepad (কাজের নোট বা আইডি লিখে রাখুন)</h3>
-                    <button onclick="saveWorkNote()" style="background: #16a34a; color: white; border: none; padding: 6px 14px; border-radius: 5px; font-size: 12px; font-weight: bold; cursor: pointer;">Save Note</button>
-                </div>
-                <textarea id="work-note" rows="5" placeholder="কাস্টমারের অ্যাপ্লিকেশন নম্বর, মোবাইল নম্বর বা কাজের হিসাব এখানে লিখে সেভ করে রাখতে পারেন..." style="width: 100%; padding: 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 13px; resize: vertical;"></textarea>
+            <div style="display:flex; align-items:center; gap:12px;">
+                <span id="live-clock" style="font-size: 13px; font-weight: bold; color: #0284c7; background: #f0f9ff; padding: 5px 10px; border-radius: 6px; border: 1px solid #bae6fd;">00:00:00</span>
+                <button onclick="doLogout()" style="background:#ef4444; color:white; border:none; padding:7px 14px; border-radius:6px; cursor:pointer; font-weight:bold; font-size:12.5px;">Logout</button>
             </div>
-
         </div>
 
-        <script>
-            // লাইভ ঘড়ি ও তারিখ চালু রাখা
-            setInterval(function() {
-                var now = new Date();
-                document.getElementById('live-clock').innerText = now.toLocaleTimeString();
-                document.getElementById('live-date').innerText = now.toDateString();
-            }, 1000);
+        <!-- দ্রুত সার্ভিস খোঁজার সার্চ বার -->
+        <div style="margin-bottom: 15px;">
+            <input type="text" id="service-search" onkeyup="filterAll()" placeholder="🔍 Search any service here (PAN, Voter, Ration, Aadhaar, Land, Passport)..." style="width: 100%; padding: 11px 16px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 13.5px; background: white; box-shadow: 0 1px 3px rgba(0,0,0,0.05); outline: none;">
+        </div>
 
-            // বামপাশের মেনু সার্চ করা
-            function filterMenu() {
-                var input = document.getElementById('service-search').value.toLowerCase();
-                var items = document.getElementsByClassName('menu-item');
-                for (var i = 0; i < items.length; i++) {
-                    var text = items[i].innerText.toLowerCase();
-                    items[i].style.display = text.includes(input) ? "block" : "none";
-                }
-            }
+        <!-- আপনার বামপাশের মেনুর হুবহু একই লিংকসহ ৪ কলামের সার্ভিস বক্স -->
+        <div id="portal-cards" style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 20px;"></div>
 
-            // নোট সেভ ও লোড করা
-            document.getElementById('work-note').value = localStorage.getItem('riya_work_note') || "";
-            function saveWorkNote() {
-                localStorage.setItem('riya_work_note', document.getElementById('work-note').value);
-                alert("নোট সেভ হয়েছে!");
-            }
-        </script>
+        <!-- কাজের নোটপ্যাড -->
+        <div style="background: white; padding: 16px; border-radius: 10px; box-shadow: 0 2px 6px rgba(0,0,0,0.06);">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                <b style="font-size: 14px; color: #1e293b;">📝 Quick Work Notepad (কাজের নোট লিখে রাখুন)</b>
+                <button onclick="saveWorkNote()" style="background: #16a34a; color: white; border: none; padding: 5px 12px; border-radius: 5px; font-size: 12px; font-weight: bold; cursor: pointer;">Save Note</button>
+            </div>
+            <textarea id="work-note" rows="3" placeholder="কাস্টমারের অ্যাপ্লিকেশন নম্বর, মোবাইল নম্বর বা কাজের হিসাব এখানে লিখে সেভ করে রাখুন..." style="width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 13px;"></textarea>
         </div>
     </div>
 
+    <script>
+        var allServices = [
+            {i:"🌾", t:"Ration Card (WBPDS)", s:"WB Food & Supplies", u:"https://wb.gov.in", c:"#10b981"},
+            {i:"🗳️", t:"Voter Card", s:"ECI National Portal", u:"https://voters.eci.gov.in/", p:1},
+            {i:"👷", t:"e-Shram Card", s:"Labour Registration", u:"https://eshram.gov.in", c:"#f59e0b"},
+            {i:"🗺️", t:"Banglar Bhumi", s:"Land & Khatian Info", u:"https://banglarbhumi.gov.in", c:"#06b6d4"},
+            {i:"🪪", t:"UTIITSL PAN Card", s:"New & Correction", u:"https://utiitsl.com", c:"#3b82f6"},
+            {i:"💳", t:"NSDL PAN Card", s:"Instant e-PAN Apply", u:"https://onlineservices.proteantech.in/paam/endUserRegisterContact.html", p:1},
+            {i:"🛂", t:"Passport Seva", s:"Online Application", u:"https://passportindia.gov.in", c:"#0284c7"},
+            {i:"🚆", t:"IRCTC Ticket", s:"Train Ticket Booking", u:"https://irctc.co.in", c:"#f97316"},
+            {i:"☂️", t:"Life Insurance (LIC)", s:"Policy & Premium", u:"https://licindia.in", c:"#eab308"},
+            {i:"🆔", t:"Aadhaar Card", s:"UIDAI Official Portal", u:"https://uidai.gov.in", p:1},
+            {i:"📄", t:"Income Certificate", s:"WB e-District Portal", u:"https://wb.gov.in", c:"#6366f1"},
+            {i:"🎓", t:"SC/ST/OBC Scholarship", s:"Oasis Portal WB", u:"https://oasis.gov.in", c:"#8b5cf6"},
+            {i:"📜", t:"SC/ST/OBC Certificate", s:"Caste Certificate WB", u:"https://castcertificatewb.gov.in", c:"#14b8a6"},
+            {i:"💼", t:"Employment Bank", s:"Yuvasree & Job Portal", u:"https://employmentbankwb.gov.in", c:"#3b82f6"},
+            {i:"📚", t:"Aikyashree Scholarship", s:"Minority Scholarship", u:"https://wbmdfcscholarship.in", p:1},
+            {i:"👮", t:"Police Clearance (PCC)", s:"WB Police Verification", u:"https://pcc.wb.gov.in/", c:"#ef4444"},
+            {i:"💸", t:"EzeePay Login", s:"AEPS & Recharge", u:"https://ezeepay.app", c:"#0ea5e9"},
+            {i:"🌶️", t:"Spice Money Login", s:"Digital Banking Portal", u:"https://spicemoney.com", c:"#dc2626"},
+            {i:"👶", t:"Birth & Death Certificate", s:"Janma-Mrityu Tathya", u:"https://janma-mrityutathya.wb.gov.in/verifycertificate", c:"#10b981"},
+            {i:"🆔", t:"ABC ID Portal", s:"Academic Bank of Credits", u:"https://abc.gov.in", c:"#6366f1"},
+            {i:"💻", t:"CSC ID Login", s:"Digital Seva Portal", u:"https://digitalseva.csc.gov.in/", p:1},
+            {i:"💰", t:"Income Tax", s:"e-Filing Portal", u:"https://www.incometax.gov.in/iec/foportal/", c:"#16a34a"},
+            {i:"🪪", t:"First PAN Card", s:"Quick PAN Service", u:"https://fastpan.net/portallogin/dashboard", c:"#f59e0b"},
+            {i:"🍲", t:"Annapurna / Social Registry", s:"WB Social Welfare", u:"https://socialregistry.wb.gov.in/", c:"#ec4899"},
+            {i:"🚜", t:"Farmer ID (WB)", s:"AgriStack Registry", u:"https://agristack.gov.inhttps://wbfr.agristack.gov.in/farmer-registry-wb/#/", c:"#22c55e"},
+            {i:"🌾", t:"Kisan Mandi (e-Paddy)", s:"Paddy Procurement WB", u:"https://epaddy.wb.gov.in/", c:"#84cc16"},
+            {i:"🌱", t:"Krishak Bandhu", s:"Farmer Status Check", u:"https://krishakbandhu.wb.gov.in/farmer_search", p:1},
+            {i:"🏥", t:"Ayushman Bharat", s:"PMJAY Beneficiary", u:"https://beneficiary.nha.gov.in/", c:"#06b6d4"},
+            {i:"🩺", t:"ABHA Card", s:"Digital Health ID", u:"https://abdm.gov.in", c:"#3b82f6"},
+            {i:"🚜", t:"PM Kisan Samman Nidhi", s:"Installment & KYC", u:"https://pmkisan.gov.in/", c:"#16a34a"},
+            {i:"📄", t:"Digital Birth Certificate", s:"CRS India Portal", u:"https://crsorgi.gov.in", c:"#64748b"},
+            {i:"📸", t:"Passport Photo Maker", s:"Auto Size & BG Remove", u:"https://cutout.pro", p:1},
+            {i:"📑", t:"iLovePDF", s:"Merge, Split & Compress", u:"https://ilovepdf.com", c:"#ef4444"},
+            {i:"🖼️", t:"Background Remove", s:"PhotoRoom AI Editor", u:"https://photoroom.com", c:"#8b5cf6"},
+            {i:"🎨", t:"Canva Design", s:"Banner & Poster Maker", u:"https://canva.com", c:"#06b6d4"},
+            {i:"✨", t:"Picsart Editor", s:"Online Photo Editing", u:"https://picsart.com", c:"#d946ef"}
+        ];
+
+        var gridBox = document.getElementById('portal-cards');
+        allServices.forEach(function(item) {
+            var bg = item.p ? "background:linear-gradient(135deg,#4f46e5,#3730a3); color:white; border-bottom:4px solid #818cf8;" : "background:white; color:#0f172a; border-bottom:4px solid " + item.c + ";";
+            var subColor = item.p ? "#e0e7ff" : "#64748b";
+            gridBox.innerHTML += '<a href="' + item.u + '" target="_blank" class="s-card" style="text-decoration:none; ' + bg + ' padding:20px 10px; border-radius:10px; text-align:center; box-shadow:0 2px 6px rgba(0,0,0,0.07); transition:0.2s;">' +
+                '<div style="font-size:28px; margin-bottom:7px;">' + item.i + '</div>' +
+                '<div style="font-weight:bold; font-size:13px;">' + item.t + '</div>' +
+                '<div style="font-size:11px; color:' + subColor + '; margin-top:3px;">' + item.s + '</div></a>';
+        });
+
+        setInterval(function() {
+            document.getElementById('live-clock').innerText = new Date().toLocaleTimeString();
+        }, 1000);
+
+        function filterAll() {
+            var q = document.getElementById('service-search').value.toLowerCase();
+            var items = document.getElementsByClassName('menu-item');
+            for (var i = 0; i < items.length; i++) {
+                items[i].style.display = items[i].innerText.toLowerCase().includes(q) ? "block" : "none";
+            }
+            var cards = document.getElementsByClassName('s-card');
+            for (var j = 0; j < cards.length; j++) {
+                cards[j].style.display = cards[j].innerText.toLowerCase().includes(q) ? "block" : "none";
+            }
+        }
+
+        document.getElementById('work-note').value = localStorage.getItem('riya_work_note') || "";
+        function saveWorkNote() {
+            localStorage.setItem('riya_work_note', document.getElementById('work-note').value);
+            alert("নোট সেভ হয়েছে!");
+        }
+    </script>
 <div id="auth-screen">
     <div class="auth-box">
         <h3 style="margin-bottom:15px; color:#0f172a;">RIYA MOBILE & CYBERCAFE</h3>
