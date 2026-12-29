@@ -340,7 +340,7 @@ function resetPass() {
     if(document.getElementById('f-otp').value.trim() != currentOTP) return alert("ভুল কোড!");
     var np = document.getElementById('f-newpass').value.trim();
     if(!np) return alert("নতুন পাসওয়ার্ড লিখুন!");
-    var d = JSON.parse(localStorage.getItem(targetKey));
+    var d = JSON.parse(localStorage.getItem(targetKey);
     d.pass = np;
     localStorage.setItem(targetKey, JSON.stringify(d));
     alert("পাসওয়ার্ড পরিবর্তন হয়েছে!"); showBox('login-view');
