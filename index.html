@@ -48,6 +48,32 @@
 .auth-box input { width: 100%; padding: 10px; margin-bottom: 10px; border: 1px solid #ccc; border-radius: 5px; }
 .auth-btn { width: 100%; padding: 10px; background: #0284c7; color: white; border: none; border-radius: 5px; font-weight: bold; cursor: pointer; }
 .otp-box { background: #fef08a; border: 1px dashed #ca8a04; color: #854d0e; padding: 8px; margin-bottom: 10px; font-weight: bold; }
+        /* ১. ব্যাকগ্রাউন্ড ও সাদা সাইডবার */
+body { background-color: #f4f6f9 !important; }
+.sidebar { background-color: #ffffff !important; color: #333333 !important; box-shadow: 2px 0 10px rgba(0,0,0,0.05) !important; }
+.sidebar a, .sidebar li { color: #333333 !important; }
+.sidebar a:hover { background-color: #eef2ff !important; color: #4f46e5 !important; }
+
+/* ২. অটোমেটিক মাল্টিকালার কার্ড (১ম থেকে ১৬তম কার্ড পর্যন্ত আলাদা রঙ) */
+.grid a:nth-child(1), .services a:nth-child(1), .card:nth-child(1) { background-color: #ffffff !important; color: #333333 !important; border: 1px solid #ddd !important; }
+.grid a:nth-child(2), .services a:nth-child(2), .card:nth-child(2) { background-color: #1e73be !important; color: #ffffff !important; }
+.grid a:nth-child(3), .services a:nth-child(3), .card:nth-child(3) { background-color: #00acc1 !important; color: #ffffff !important; }
+.grid a:nth-child(4), .services a:nth-child(4), .card:nth-child(4) { background-color: #5e5ce6 !important; color: #ffffff !important; }
+.grid a:nth-child(5), .services a:nth-child(5), .card:nth-child(5) { background-color: #1d9a6c !important; color: #ffffff !important; }
+.grid a:nth-child(6), .services a:nth-child(6), .card:nth-child(6) { background-color: #d9434e !important; color: #ffffff !important; }
+.grid a:nth-child(7), .services a:nth-child(7), .card:nth-child(7) { background-color: #5e5ce6 !important; color: #ffffff !important; }
+.grid a:nth-child(8), .services a:nth-child(8), .card:nth-child(8) { background-color: #37474f !important; color: #ffffff !important; }
+.grid a:nth-child(9), .services a:nth-child(9), .card:nth-child(9) { background-color: #00acc1 !important; color: #ffffff !important; }
+.grid a:nth-child(10), .services a:nth-child(10), .card:nth-child(10) { background-color: #1e73be !important; color: #ffffff !important; }
+.grid a:nth-child(11), .services a:nth-child(11), .card:nth-child(11) { background-color: #1d9a6c !important; color: #ffffff !important; }
+.grid a:nth-child(12), .services a:nth-child(12), .card:nth-child(12) { background-color: #d9434e !important; color: #ffffff !important; }
+.grid a:nth-child(13), .services a:nth-child(13), .card:nth-child(13) { background-color: #37474f !important; color: #ffffff !important; }
+.grid a:nth-child(14), .services a:nth-child(14), .card:nth-child(14) { background-color: #1e73be !important; color: #ffffff !important; }
+.grid a:nth-child(15), .services a:nth-child(15), .card:nth-child(15) { background-color: #5e5ce6 !important; color: #ffffff !important; }
+.grid a:nth-child(16), .services a:nth-child(16), .card:nth-child(16) { background-color: #1d9a6c !important; color: #ffffff !important; }
+
+/* কার্ডের ভেতরের সব লেখা সাদা করার জন্য (২য় থেকে ১৬তম কার্ড) */
+.card:nth-child(n+2) h3, .card:nth-child(n+2) p, .card:nth-child(n+2) span { color: #ffffff !important; }
     </style>
 </head>
 <body>
