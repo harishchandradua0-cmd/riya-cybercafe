@@ -55,6 +55,21 @@ body { background-color: #f1f5f9 !important; }
 .menu-item { background-color: #ffffff !important; color: #334155 !important; border: none !important; border-radius: 8px !important; margin-bottom: 4px !important; }
 .menu-item:hover { background-color: #f1f5f9 !important; color: #2563eb !important; }
 .menu-item:first-child { background-color: #6366f1 !important; color: #ffffff !important; }
+        /* চলন্ত নোটিশ ও রঙিন অফার বাটন */
+.marquee-box { background: #ffffff; border: 1px solid #cbd5e1; border-left: 5px solid #2563eb; border-radius: 8px; padding: 9px 12px; margin-bottom: 12px; color: #1e3a8a; font-weight: 600; font-size: 13px; }
+.offer-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 18px; }
+.offer-pill { padding: 12px 18px; border-radius: 50px; display: flex; align-items: center; justify-content: space-between; text-decoration: none; color: #ffffff; font-weight: bold; font-size: 13px; box-shadow: 0 4px 10px rgba(0,0,0,0.12); transition: 0.2s; }
+.offer-pill:hover { transform: translateY(-2px); }
+.offer-pan { background: linear-gradient(90deg, #1e3a8a, #2563eb, #b91c1c); }
+.offer-wa { background: linear-gradient(90deg, #065f46, #059669, #047857); }
+.badge-pill { background: #facc15; color: #000000; padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 800; }
+
+/* টুলস ও ইনবিল্ট বক্স */
+.tools-section { margin-top: 25px; padding-top: 18px; border-top: 2px dashed #cbd5e1; }
+.tool-panel { background: #ffffff; padding: 16px; border-radius: 12px; border: 1px solid #e2e8f0; margin-top: 15px; display: none; }
+.tool-panel table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; }
+.tool-panel th, .tool-panel td { border: 1px solid #e2e8f0; padding: 8px 10px; text-align: left; }
+.tool-panel th { background: #f1f5f9; color: #1e3a8a; }
     </style>
 </head>
 <body>
@@ -121,7 +136,6 @@ body { background-color: #f1f5f9 !important; }
                 <img id="top-pic" src="data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 24 24' fill='%230284c7'><path d='M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z'/></svg>" style="width:30px; height:30px; border-radius:50%; object-fit:cover; background:white; border:1px solid #0284c7;">
                 <span id="show-name" style="font-weight:bold; color:#0369a1; font-size:13px;">User</span>
             </div>
-
             <div style="text-align: center;">
                 <h1 style="font-size: 17px; color: #0f172a;">Our Services <span style="font-size: 12px; color: #16a34a; margin-left: 8px;">● Shop Open Now</span></h1>
             </div>
@@ -131,7 +145,22 @@ body { background-color: #f1f5f9 !important; }
                 <button onclick="doLogout()" style="background:#ef4444; color:white; border:none; padding:7px 14px; border-radius:6px; cursor:pointer; font-weight:bold; font-size:12.5px;">Logout</button>
             </div>
         </div>
+<div class="marquee-box">
+  <marquee behavior="scroll" direction="left" scrollamount="5">
+    🏪 <strong>দোকানের পরিষেবা ও পরিচিতি:</strong> RIYA MOBILE & CYBERCAFE-তে স্বাগতম! এখানে মাত্র ২ ঘণ্টায় নতুন প্যান কার্ড, ভোটার কার্ড সংশোধন, রেশন কার্ড, আধার আপডেট, জমির পর্চা, পাসপোর্ট ও সব ধরনের অনলাইন কাজ যত্ন সহকারে করা হয়। &nbsp;&nbsp;|&nbsp;&nbsp; 📢 <strong>জরুরি সরকারি আপডেট:</strong> আধার কার্ডের সাথে প্যান কার্ড ও ভোটার কার্ড লিংক এবং রেশন কার্ডের e-KYC এখনই করিয়ে নিন — দেরি করলে কার্ড বন্ধ হয়ে যেতে পারে!
+  </marquee>
+</div>
 
+<div class="offer-row">
+  <a href="https://nsdl.com" target="_blank" class="offer-pill offer-pan">
+    <span>🆔 নতুন প্যান কার্ড (NSDL/UTI) আবেদন করুন মাত্র ₹১০৭ টাকায়</span>
+    <span class="badge-pill">বিশেষ ছাড়</span>
+  </a>
+  <a href="https://wa.me" target="_blank" class="offer-pill offer-wa">
+    <span>📱 দোকানে না এসেই ঘরে বসে WhatsApp-এ ডকুমেন্ট পাঠান</span>
+    <span class="badge-pill">ক্লিক করুন</span>
+  </a>
+</div>
         <!-- দ্রুত সার্ভিস খোঁজার সার্চ বার -->
         <div style="margin-bottom: 15px;">
             <input type="text" id="service-search" onkeyup="filterAll()" placeholder="🔍 Search any service here (PAN, Voter, Ration, Aadhaar, Land, Passport)..." style="width: 100%; padding: 11px 16px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 13.5px; background: white; box-shadow: 0 1px 3px rgba(0,0,0,0.05); outline: none;">
@@ -139,7 +168,76 @@ body { background-color: #f1f5f9 !important; }
 
         <!-- আপনার বামপাশের মেনুর হুবহু একই লিংকসহ ৪ কলামের সার্ভিস বক্স -->
         <div id="portal-cards" style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 20px;"></div>
+<div class="tools-section">
+  <h3 style="margin-bottom:14px; color:#1e293b; font-size:15px;">🛠️ দরকারি টুলস ও হেল্পার (১২টি টুলস)</h3>
+  <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px;">
+    <a href="https://imresizer.com" target="_blank" class="s-card" style="background:#c93b4b; color:#fff; text-decoration:none;"><div style="font-size:26px;">✂️</div><strong>ফটো ও সিগনেচার ক্রপ</strong><span style="font-size:11px;">PAN / Voter / Form সাইজ</span></a>
+    <a href="https://ilovepdf.com" target="_blank" class="s-card" style="background:#2b59c3; color:#fff; text-decoration:none;"><div style="font-size:26px;">🪪</div><strong>আইডি কার্ড মেকার</strong><span style="font-size:11px;">Smart PVC Card Print</span></a>
+    <a href="https://photopea.com" target="_blank" class="s-card" style="background:#5856d6; color:#fff; text-decoration:none;"><div style="font-size:26px;">🖨️</div><strong>আইডি কার্ড স্ক্যান ও অটো সাইজ</strong><span style="font-size:11px;">Front & Back One Page</span></a>
+    <a href="https://cutout.pro" target="_blank" class="s-card" style="background:#20a8d8; color:#fff; text-decoration:none;"><div style="font-size:26px;">🖼️</div><strong>পাসপোর্ট ফটো শিট মেকার</strong><span style="font-size:11px;">A4 / 4x6 পেপারে পাসপোর্ট ছবি</span></a>
+    <a href="https://mantratecapp.com" target="_blank" class="s-card" style="background:#28a76f; color:#fff; text-decoration:none;"><div style="font-size:26px;">🔌</div><strong>অল বায়োমেট্রিক ও প্রিন্টার ড্রাইভার</strong><span style="font-size:11px;">Mantra / Morpho / RD Service</span></a>
+    <a href="https://freejobalert.com" target="_blank" class="s-card" style="background:#d9434e; color:#fff; text-decoration:none;"><div style="font-size:26px;">📢</div><strong>সরকারি চাকরির ফর্ম ও এডমিট অ্যালার্ট</strong><span style="font-size:11px;">WBPSC / WBP / SSC / Rail</span></a>
+    <a href="https://bankbazaar.com" target="_blank" class="s-card" style="background:#1e73be; color:#fff; text-decoration:none;"><div style="font-size:26px;">🏦</div><strong>পিনকোড ও ব্যাংক IFSC কোড ফাইন্ডার</strong><span style="font-size:11px;">সব ব্যাংকের IFSC ও শাখা খুঁজুন</span></a>
+    <a href="https://google.com" target="_blank" class="s-card" style="background:#5e5ce6; color:#fff; text-decoration:none;"><div style="font-size:26px;">⌨️</div><strong>বাংলা টাইপিং টুলস</strong><span style="font-size:11px;">অনলাইনে সহজে বাংলা লিখুন</span></a>
+    <a href="https://canva.com" target="_blank" class="s-card" style="background:#00acc1; color:#fff; text-decoration:none;"><div style="font-size:26px;">📄</div><strong>বায়োডাটা ও সিভি মেকার</strong><span style="font-size:11px;">Resume & Biodata Builder</span></a>
+    <div onclick="toggleBox('box-age')" class="s-card" style="background:#1d9a6c; color:#fff; cursor:pointer;"><div style="font-size:26px;">🧮</div><strong>ক্যালকুলেটর ও বয়স নির্ণায়ক</strong><span style="font-size:11px;">ক্লিক করে বয়স ও হিসাব দেখুন</span></div>
+    <div onclick="toggleBox('box-help')" class="s-card" style="background:#37474f; color:#fff; cursor:pointer;"><div style="font-size:26px;">📞</div><strong>গুরুত্বপূর্ণ হেল্পলাইন নম্বর লিস্ট</strong><span style="font-size:11px;">ক্লিক করে সব নম্বর দেখুন</span></div>
+    <div onclick="toggleBox('box-holiday')" class="s-card" style="background:#c93b4b; color:#fff; cursor:pointer;"><div style="font-size:26px;">📅</div><strong>জরুরি সরকারি ছুটির তালিকা</strong><span style="font-size:11px;">ক্লিক করে ছুটির লিস্ট দেখুন</span></div>
+  </div>
 
+  <div id="box-age" class="tool-panel">
+    <h4 style="color:#1e3a8a; margin-bottom:10px;">🧮 সঠিক বয়স নির্ণায়ক (Age Calculator)</h4>
+    <input type="date" id="dobIn" style="padding:7px; border:1px solid #cbd5e1; border-radius:6px;">
+    <button onclick="getAge()" style="background:#2563eb; color:white; border:none; padding:8px 14px; border-radius:6px; cursor:pointer; font-weight:bold;">বয়স বের করুন</button>
+    <div id="ageOut" style="margin-top:10px; font-weight:bold; color:#059669;"></div>
+  </div>
+
+  <div id="box-help" class="tool-panel">
+    <h4 style="color:#1e3a8a;">📞 গুরুত্বপূর্ণ সরকারি হেল্পলাইন নম্বর</h4>
+    <table>
+      <tr><th>পরিষেবা</th><th>টোল-ফ্রি নম্বর</th></tr>
+      <tr><td>আধার কার্ড (UIDAI)</td><td><strong>1947</strong></td></tr>
+      <tr><td>ভোটার কার্ড</td><td><strong>1950</strong></td></tr>
+      <tr><td>রেশন কার্ড (WB Food)</td><td><strong>1967 / 1800-345-5505</strong></td></tr>
+      <tr><td>NSDL প্যান কার্ড</td><td><strong>020-27218080</strong></td></tr>
+      <tr><td>UTIITSL প্যান কার্ড</td><td><strong>033-40802999</strong></td></tr>
+      <tr><td>WBSEDCL ইলেকট্রিক অফিস</td><td><strong>19121</strong></td></tr>
+      <tr><td>সাইবার ক্রাইম হেল্পলাইন</td><td><strong>1930</strong></td></tr>
+    </table>
+  </div>
+
+  <div id="box-holiday" class="tool-panel">
+    <h4 style="color:#1e3a8a;">📅 জরুরি সরকারি ও ব্যাংক ছুটির তালিকা</h4>
+    <table>
+      <tr><th>তারিখ</th><th>দিন / উৎসবের নাম</th></tr>
+      <tr><td>১২ জানুয়ারি</td><td>স্বামী বিবেকানন্দ জয়ন্তী</td></tr>
+      <tr><td>২৩ জানুয়ারি</td><td>নেতাজি সুভাষচন্দ্র বসু জয়ন্তী</td></tr>
+      <tr><td>২৬ জানুয়ারি</td><td>প্রজাতন্ত্র দিবস (Republic Day)</td></tr>
+      <tr><td>১৪/১৫ এপ্রিল</td><td>পহেলা বৈশাখ ও আম্বেদকর জয়ন্তী</td></tr>
+      <tr><td>১ মে</td><td>মে দিবস (May Day)</td></tr>
+      <tr><td>১৫ আগস্ট</td><td>স্বাধীনতা দিবস (Independence Day)</td></tr>
+      <tr><td>২ অক্টোবর</td><td>গান্ধী জয়ন্তী (Gandhi Jayanti)</td></tr>
+      <tr><td>২৫ ডিসেম্বর</td><td>বড়দিন (Christmas Day)</td></tr>
+    </table>
+  </div>
+</div>
+
+<script>
+  function toggleBox(id) {
+    document.querySelectorAll('.tool-panel').forEach(function(el) { if(el.id !== id) el.style.display = 'none'; });
+    var box = document.getElementById(id);
+    box.style.display = box.style.display === 'block' ? 'none' : 'block';
+  }
+  function getAge() {
+    var d = document.getElementById('dobIn').value;
+    if(!d) return alert('জন্ম তারিখ দিন');
+    var dob = new Date(d), today = new Date();
+    var y = today.getFullYear() - dob.getFullYear(), m = today.getMonth() - dob.getMonth(), day = today.getDate() - dob.getDate();
+    if(day < 0) { m--; day += 30; }
+    if(m < 0) { y--; m += 12; }
+    document.getElementById('ageOut').innerText = 'সঠিক বয়স: ' + y + ' বছর, ' + m + ' মাস, ' + day + ' দিন';
+  }
+</script>
         <!-- কাজের নোটপ্যাড -->
         <div style="background: white; padding: 16px; border-radius: 10px; box-shadow: 0 2px 6px rgba(0,0,0,0.06);">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
