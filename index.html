@@ -477,6 +477,30 @@ function saveFullProfile() {
     alert("Profile Picture ও তথ্য সেভ হয়েছে!");
     closeProfile();
 }
+    // অটো-লগআউট সিস্টেম (ব্রাউজার কাটলে এবং ১০ মিনিট কাজ না করলে)
+if (!sessionStorage.getItem('riya_tab_active')) {
+    sessionStorage.setItem('riya_tab_active', 'yes');
+    if (typeof doLogout === 'function') {
+        doLogout();
+    }
+}
+
+var autoIdleTimer;
+function resetIdleTimer() {
+    clearTimeout(autoIdleTimer);
+    autoIdleTimer = setTimeout(function() {
+        sessionStorage.removeItem('riya_tab_active');
+        if (typeof doLogout === 'function') {
+            doLogout();
+            alert("১০ মিনিট কোনো কাজ না করায় অটোমেটিক লগআউট হয়ে গেছে!");
+        }
+    }, 10 * 60 * 1000); // 10 মিনিট পর অটো লগআউট
+}
+
+window.addEventListener('load', resetIdleTimer);
+document.addEventListener('mousemove', resetIdleTimer);
+document.addEventListener('keypress', resetIdleTimer);
+document.addEventListener('click', resetIdleTimer);
 </script>
 </body>
 </html>
