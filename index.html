@@ -317,12 +317,12 @@ var subColor = isWhite ? "#64748b" : "#f1f5f9";
                 cards[j].style.display = cards[j].innerText.toLowerCase().includes(q) ? "block" : "none";
             }
         }
-function loadUserNote(mob) {
-  document.getElementById('work-note').value = mob ? (localStorage.getItem('riya_note_' + mob) || "") : "";
+function loadUserNote(uname) {
+  document.getElementById('work-note').value = uname ? (localStorage.getItem('riya_note_' + uname.trim()) || "") : "";
 }
 function saveWorkNote() {
   var u = JSON.parse(localStorage.getItem('riya_user'));
-  var key = u && u.mob ? 'riya_note_' + u.mob : 'riya_work_note';
+  var key = u && u.name ? 'riya_note_' + u.name.trim() : 'riya_work_note';
   localStorage.setItem(key, document.getElementById('work-note').value);
   alert("আপনার ব্যক্তিগত নোট সেভ হয়েছে!");
 }
@@ -388,7 +388,7 @@ window.onload = function() {
         document.getElementById('auth-screen').classList.add('hidden');
         document.getElementById('show-name').innerText = "👤 " + u.name;
         document.getElementById('top-pic').src = u.pic ? u.pic : defaultAvatar;
-loadUserNote(u.mob);
+loadUserNote(u.name);
     }
 };
 
@@ -437,7 +437,7 @@ function doLogin() {
         document.getElementById('auth-screen').classList.add('hidden');
         document.getElementById('show-name').innerText = "👤 " + u.data.name;
         document.getElementById('top-pic').src = u.data.pic ? u.data.pic : defaultAvatar;
-        loadUserNote(u.data.mob);
+  loadUserNote(u.data.name);
     } else alert("ভুল Mobile/Gmail অথবা Password!");
 }
 
