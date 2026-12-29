@@ -348,7 +348,6 @@ function resetPass() {
 
 // ১. ম্যানুয়াল এবং অটো লগআউট ফাংশন
 function doLogout() {
-    localStorage.clear(); // পুরনো সব স্থায়ী লগইন ডাটা মুছবে (কাজের নোট বাদে চাইলে নিচের লাইনগুলো রাখুন)
     sessionStorage.clear();
     
     var authScreen = document.getElementById('auth-screen');
