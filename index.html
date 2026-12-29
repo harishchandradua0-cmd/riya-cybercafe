@@ -66,7 +66,6 @@
             <a href="https://passportindia.gov.in" target="_blank" class="menu-item">🛂 Passport Seva</a>
             <a href="https://irctc.co.in" target="_blank" class="menu-item">🚆 IRCTC Ticket</a>
             <a href="https://licindia.in" target="_blank" class="menu-item">☂️ Life Insurance (LIC)</a>
-<a href="https://www.wbsedcl.in/irj/go/km/docs/internet/new_website/Home.html" target="_blank" class="menu-item">⚡ Electric Bill (WBSEDCL)</a>
             <a href="https://uidai.gov.in" target="_blank" class="menu-item">🆔 Aadhaar Card</a>
             <a href="https://edistrict.wb.gov.in/portal/" target="_blank" class="menu-item">📄 Income Certificate</a>
             <a href="https://oasis.gov.in" target="_blank" class="menu-item">🎓 SC/ST/OBC Scholarship</a>
@@ -78,7 +77,6 @@
             <a href="https://spicemoney.com" target="_blank" class="menu-item">🌶️ Spice Money Login</a>
             <a href="https://https://janma-mrityutathya.wb.gov.in/verifycertificate" target="_blank" class="menu-item">👶 Birth & Death Certificate</a>
             <a href="https://abc.gov.in" target="_blank" class="menu-item">🆔 ABC ID Portal</a>
-<a href="https://www.wbsedcl.in/irj/go/km/docs/internet/new_website/Home.html" target="_blank" class="menu-item">⚡ Electric Bill (WBSEDCL)</a>
             <a href="https://csc.gov.in" target="_blank" class="menu-item">💻 CSC ID Login</a>
             <a href="https://www.incometax.gov.in/iec/foportal/" target="_blank" class="menu-item">💰 Income Tax</a>
             <a href="https://atpan.co.in" target="_blank" class="menu-item">🪪 First PAN Card</a>
@@ -154,7 +152,6 @@
             {i:"🛂", t:"Passport Seva", s:"Online Application", u:"https://passportindia.gov.in", c:"#0284c7"},
             {i:"🚆", t:"IRCTC Ticket", s:"Train Ticket Booking", u:"https://irctc.co.in", c:"#f97316"},
             {i:"☂️", t:"Life Insurance (LIC)", s:"Policy & Premium", u:"https://licindia.in", c:"#eab308"},
-,{i:"⚡", t:"Electric Bill (WBSEDCL)", s:"Bill Pay & Receipt", u:"https://wbsedcl.in", c:"#eab308"}
             {i:"🆔", t:"Aadhaar Card", s:"UIDAI Official Portal", u:"https://uidai.gov.in", p:1},
             {i:"📄", t:"Income Certificate", s:"WB e-District Portal", u:"https://wb.gov.in", c:"#6366f1"},
             {i:"🎓", t:"SC/ST/OBC Scholarship", s:"Oasis Portal WB", u:"https://oasis.gov.in", c:"#8b5cf6"},
@@ -162,7 +159,6 @@
             {i:"💼", t:"Employment Bank", s:"Yuvasree & Job Portal", u:"https://employmentbankwb.gov.in", c:"#3b82f6"},
             {i:"📚", t:"Aikyashree Scholarship", s:"Minority Scholarship", u:"https://wbmdfcscholarship.in", p:1},
             {i:"👮", t:"Police Clearance (PCC)", s:"WB Police Verification", u:"https://pcc.wb.gov.in/", c:"#ef4444"},
-            {i:"⚡", t:"Electric Bill (WBSEDCL)", s:"Bill Pay & Receipt", u:"https://wbsedcl.in", c:"#eab308"},
             {i:"💸", t:"EzeePay Login", s:"AEPS & Recharge", u:"https://ezeepay.app", c:"#0ea5e9"},
             {i:"🌶️", t:"Spice Money Login", s:"Digital Banking Portal", u:"https://spicemoney.com", c:"#dc2626"},
             {i:"👶", t:"Birth & Death Certificate", s:"Janma-Mrityu Tathya", u:"https://janma-mrityutathya.wb.gov.in/verifycertificate", c:"#10b981"},
@@ -340,45 +336,17 @@ function resetPass() {
     if(document.getElementById('f-otp').value.trim() != currentOTP) return alert("ভুল কোড!");
     var np = document.getElementById('f-newpass').value.trim();
     if(!np) return alert("নতুন পাসওয়ার্ড লিখুন!");
-    var d = JSON.parse(localStorage.getItem(targetKey);
+    var d = JSON.parse(localStorage.getItem(targetKey));
     d.pass = np;
     localStorage.setItem(targetKey, JSON.stringify(d));
     alert("পাসওয়ার্ড পরিবর্তন হয়েছে!"); showBox('login-view');
 }
 
-// ১. ম্যানুয়াল এবং অটো লগআউট ফাংশন
 function doLogout() {
-    sessionStorage.clear();
-    
-    var authScreen = document.getElementById('auth-screen');
-    if (authScreen) {
-        authScreen.classList.remove('hidden');
-    } else {
-        location.reload();
-    }
+    localStorage.removeItem('riya_user');
+    document.getElementById('auth-screen').classList.remove('hidden');
 }
-
-// ২. ব্রাউজার বা ট্যাব বন্ধ করলে অটো-লগআউট
-if (!sessionStorage.getItem('session_active')) {
-    sessionStorage.setItem('session_active', 'true');
-    doLogout();
-}
-
-// ৩. ১০ মিনিট কাজ না করলে অটো-লগআউট টাইমার
-var logoutTimer;
-function resetLogoutTimer() {
-    clearTimeout(logoutTimer);
-    logoutTimer = setTimeout(function() {
-        sessionStorage.removeItem('session_active');
-        doLogout();
-        alert("১০ মিনিট কোনো কাজ না করায় নিরাপত্তার জন্য অটোমেটিক লগআউট হয়ে গেছে!");
-    }, 10 * 60 * 1000); // 10 মিনিট
-}
-
-window.addEventListener('load', resetLogoutTimer);
-document.addEventListener('mousemove', resetLogoutTimer);
-document.addEventListener('keypress', resetLogoutTimer);
-document.addEventListener('click', resetLogoutTimer);</script>
+</script>
 <!-- PROFILE PICTURE & DETAILS POPUP -->
 <div id="profile-modal" class="hidden" style="position:fixed; top:0; left:0; width:100%; height:100vh; background:rgba(0,0,0,0.6); display:flex; justify-content:center; align-items:center; z-index:9999;">
     <div style="background:white; width:370px; max-height:92vh; overflow-y:auto; padding:22px; border-radius:12px; box-shadow:0 5px 20px rgba(0,0,0,0.3);">
