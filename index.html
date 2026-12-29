@@ -430,6 +430,7 @@ function doLogin() {
         localStorage.setItem('riya_user', JSON.stringify(u.data));
         document.getElementById('auth-screen').classList.add('hidden');
         document.getElementById('show-name').innerText = "👤 " + u.data.name;
+        document.getElementById('top-pic').src = u.data.pic ? u.data.pic : defaultAvatar;
     } else alert("ভুল Mobile/Gmail অথবা Password!");
 }
 
@@ -455,6 +456,8 @@ function resetPass() {
 
 function doLogout() {
     localStorage.removeItem('riya_user');
+    document.getElementById('top-pic').src = defaultAvatar;
+tempPhotoData = "";
     document.getElementById('auth-screen').classList.remove('hidden');
 }
 </script>
