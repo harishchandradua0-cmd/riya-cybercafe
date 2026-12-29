@@ -317,12 +317,16 @@ var subColor = isWhite ? "#64748b" : "#f1f5f9";
                 cards[j].style.display = cards[j].innerText.toLowerCase().includes(q) ? "block" : "none";
             }
         }
-
-        document.getElementById('work-note').value = localStorage.getItem('riya_work_note') || "";
-        function saveWorkNote() {
-            localStorage.setItem('riya_work_note', document.getElementById('work-note').value);
-            alert("নোট সেভ হয়েছে!");
-        }
+function loadUserNote(mob) {
+  document.getElementById('work-note').value = mob ? (localStorage.getItem('riya_note_' + mob) || "") : "";
+}
+function saveWorkNote() {
+  var u = JSON.parse(localStorage.getItem('riya_user'));
+  var key = u && u.mob ? 'riya_note_' + u.mob : 'riya_work_note';
+  localStorage.setItem(key, document.getElementById('work-note').value);
+  alert("আপনার ব্যক্তিগত নোট সেভ হয়েছে!");
+}
+        
     </script>
 <div id="auth-screen">
     <div class="auth-box">
@@ -383,6 +387,8 @@ window.onload = function() {
     if (u) {
         document.getElementById('auth-screen').classList.add('hidden');
         document.getElementById('show-name').innerText = "👤 " + u.name;
+        document.getElementById('top-pic').src = u.pic ? u.pic : defaultAvatar;
+loadUserNote(u.mob);
     }
 };
 
@@ -431,6 +437,7 @@ function doLogin() {
         document.getElementById('auth-screen').classList.add('hidden');
         document.getElementById('show-name').innerText = "👤 " + u.data.name;
         document.getElementById('top-pic').src = u.data.pic ? u.data.pic : defaultAvatar;
+        loadUserNote(u.data.mob);
     } else alert("ভুল Mobile/Gmail অথবা Password!");
 }
 
@@ -458,6 +465,7 @@ function doLogout() {
     localStorage.removeItem('riya_user');
     document.getElementById('top-pic').src = defaultAvatar;
 tempPhotoData = "";
+    loadUserNote("");
     document.getElementById('auth-screen').classList.remove('hidden');
 }
 </script>
