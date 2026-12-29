@@ -48,6 +48,13 @@
 .auth-box input { width: 100%; padding: 10px; margin-bottom: 10px; border: 1px solid #ccc; border-radius: 5px; }
 .auth-btn { width: 100%; padding: 10px; background: #0284c7; color: white; border: none; border-radius: 5px; font-weight: bold; cursor: pointer; }
 .otp-box { background: #fef08a; border: 1px dashed #ca8a04; color: #854d0e; padding: 8px; margin-bottom: 10px; font-weight: bold; }
+        /* বাম পাশের সাইডবার সাদা ও পরিষ্কার করার কোড */
+body { background-color: #f1f5f9 !important; }
+.sidebar { background-color: #ffffff !important; color: #334155 !important; border-right: 1px solid #e2e8f0 !important; }
+.sidebar h2 { color: #1e40af !important; border-bottom: 1px solid #e2e8f0 !important; }
+.menu-item { background-color: #ffffff !important; color: #334155 !important; border: none !important; border-radius: 8px !important; margin-bottom: 4px !important; }
+.menu-item:hover { background-color: #f1f5f9 !important; color: #2563eb !important; }
+.menu-item:first-child { background-color: #6366f1 !important; color: #ffffff !important; }
     </style>
 </head>
 <body>
@@ -184,11 +191,13 @@
             {i:"⚡", t:"Electric Bill (WBSEDCL)", s:"Bill Pay & Receipt", u:"https://wbsedcl.in", c:"#eab308"},
            {i:"🏛️", t:"UMANG Portal", s:"All Govt Services", u:"https://umang.gov.in", c:"#f97316"},
         ];
-
         var gridBox = document.getElementById('portal-cards');
         allServices.forEach(function(item) {
-            var bg = item.p ? "background:linear-gradient(135deg,#4f46e5,#3730a3); color:white; border-bottom:4px solid #818cf8;" : "background:white; color:#0f172a; border-bottom:4px solid " + item.c + ";";
-            var subColor = item.p ? "#e0e7ff" : "#64748b";
+  var colors = ["#ffffff", "#2b59c3", "#ffffff", "#ffffff", "#c93b4b", "#2b8cbe", "#5856d6", "#28a76f", "#c93b4b", "#343a40", "#28a76f", "#20a8d8", "#c93b4b", "#2b8cbe", "#c93b4b", "#20a8d8"];
+var cardBg = colors[allServices.indexOf(item) % colors.length];
+var isWhite = cardBg === "#ffffff";
+var bg = isWhite ? "background:#ffffff; color:#1e293b; border:1px solid #e2e8f0;" : "background:" + cardBg + "; color:#ffffff;";
+var subColor = isWhite ? "#64748b" : "#f1f5f9";
             gridBox.innerHTML += '<a href="' + item.u + '" target="_blank" class="s-card" style="text-decoration:none; ' + bg + ' padding:20px 10px; border-radius:10px; text-align:center; box-shadow:0 2px 6px rgba(0,0,0,0.07); transition:0.2s;">' +
                 '<div style="font-size:28px; margin-bottom:7px;">' + item.i + '</div>' +
                 '<div style="font-weight:bold; font-size:13px;">' + item.t + '</div>' +
