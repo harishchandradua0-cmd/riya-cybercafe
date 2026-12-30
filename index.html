@@ -994,5 +994,84 @@ document.addEventListener('click', resetIdleTimer);
         }
     });
 </script>
+    <script>
+// লগইন সফল হলে ফুল-স্ক্রিন ওয়েলকাম ব্যানার ও ভয়েস চালু করার অল-ইন-ওয়ান কোড
+(function() {
+    // ১. ওয়েলকাম স্ক্রিন ডিজাইন তৈরি করা
+    var splashHTML = '<div id="welcome-splash" style="display:none; position:fixed; top:0; left:0; width:100%; height:100vh; background:linear-gradient(135deg, #0f172a, #1e3a8a, #0284c7); justify-content:center; align-items:center; z-index:999999; color:white; text-align:center; padding:20px; font-family:Arial,sans-serif;">' +
+        '<div style="background:rgba(255,255,255,0.12); border:1px solid rgba(255,255,255,0.25); padding:40px 45px; border-radius:20px; backdrop-filter:blur(10px); box-shadow:0 20px 50px rgba(0,0,0,0.4); max-width:540px; width:95%;">' +
+            '<div id="splash-badge" style="display:inline-block; background:#facc15; color:#0f172a; font-weight:bold; font-size:13px; padding:5px 16px; border-radius:20px; margin-bottom:15px;">🔊 WELCOME TO PORTAL</div>' +
+            '<h2 style="font-size:21px; color:#7dd3fc; margin-bottom:8px; letter-spacing:1px;">RIYA MOBILE & CYBERCAFE</h2>' +
+            '<h1 id="splash-user-name" style="font-size:30px; color:#ffffff; margin-bottom:12px;">স্বাগতম!</h1>' +
+            '<p id="splash-sub-msg" style="font-size:15.5px; color:#e2e8f0; line-height:1.6; margin-bottom:22px;">রিয়া মোবাইল অ্যান্ড সাইবার ক্যাফে-তে আপনাকে স্বাগতম।</p>' +
+            '<div style="width:100%; height:6px; background:rgba(255,255,255,0.2); border-radius:10px; overflow:hidden;">' +
+                '<div id="splash-bar" style="width:0%; height:100%; background:#38bdf8; transition:width 6s linear;"></div>' +
+            '</div>' +
+            '<div style="font-size:12px; color:#cbd5e1; margin-top:8px;">ড্যাশবোর্ড লোড হচ্ছে, অনুগ্রহ করে অপেক্ষা করুন...</div>' +
+        '</div></div>';
+    document.body.insertAdjacentHTML('beforeend', splashHTML);
+
+    // ২. ভয়েস ও স্ক্রিন চালু করার ফাংশন
+    window.showRiyaWelcome = function() {
+        var userData = JSON.parse(localStorage.getItem('riya_user_data'));
+        var userName = (userData && userData.name) ? userData.name : "User";
+
+        var today = new Date();
+        var isJan1_2027 = (today.getDate() === 1 && today.getMonth() === 0 && today.getFullYear() === 2027);
+
+        var splash = document.getElementById('welcome-splash');
+        var badge = document.getElementById('splash-badge');
+        var nameEl = document.getElementById('splash-user-name');
+        var subEl = document.getElementById('splash-sub-msg');
+        var bar = document.getElementById('splash-bar');
+
+        var voiceText = "";
+        if (isJan1_2027) {
+            badge.innerText = "🎉 HAPPY NEW YEAR 2027 🎉";
+            nameEl.innerText = "স্বাগতম, " + userName + "!";
+            subEl.innerText = "RIYA MOBILE & CYBERCAFE-তে আপনাকে জানাই নতুন বছর ২০২৭-এর অনেক অনেক শুভেচ্ছা ও স্বাগতম!";
+            voiceText = "Happy New Year 2027! Welcome " + userName + ", Riya Mobile and Cybercafe te apnake janai natun bochorer shubhechha o swagatam.";
+        } else {
+            badge.innerText = "🔊 WELCOME TO PORTAL";
+            nameEl.innerText = "স্বাগতম, " + userName + "!";
+            subEl.innerText = "RIYA MOBILE & CYBERCAFE-তে আপনাকে স্বাগতম।";
+            voiceText = "Welcome " + userName + ", Riya Mobile and Cybercafe te apnake swagatam.";
+        }
+
+        splash.style.display = "flex";
+        bar.style.width = "0%";
+        setTimeout(function() { bar.style.width = "100%"; }, 100);
+
+        if ('speechSynthesis' in window) {
+            window.speechSynthesis.cancel();
+            var speech = new SpeechSynthesisUtterance(voiceText);
+            var voices = window.speechSynthesis.getVoices();
+            var chosenVoice = voices.find(function(v) { return v.lang.indexOf('bn') !== -1; }) ||
+                              voices.find(function(v) { return v.lang.indexOf('IN') !== -1; }) ||
+                              voices[0];
+            if (chosenVoice) speech.voice = chosenVoice;
+            speech.volume = 1;
+            speech.rate = 0.95;
+            window.speechSynthesis.speak(speech);
+        }
+
+        setTimeout(function() {
+            splash.style.display = "none";
+        }, 6500);
+    };
+
+    // ৩. মূল doLogin ফাংশনের সাথে সরাসরি যুক্ত করা
+    if (typeof window.doLogin === 'function') {
+        var originalDoLogin = window.doLogin;
+        window.doLogin = function() {
+            originalDoLogin.apply(this, arguments);
+            var authScreen = document.getElementById('auth-screen');
+            if (authScreen && authScreen.classList.contains('hidden')) {
+                window.showRiyaWelcome();
+            }
+        };
+    }
+})();
+</script>
 </body>
 </html>
