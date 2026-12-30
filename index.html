@@ -924,6 +924,16 @@ document.addEventListener('click', resetIdleTimer);
 </div>
 
 <script>
+ <script>
+    // ব্রাউজারের ভয়েস লিস্ট লোড রাখা
+    var availableVoices = [];
+    if ('speechSynthesis' in window) {
+        window.speechSynthesis.onvoiceschanged = function() {
+            availableVoices = window.speechSynthesis.getVoices();
+        };
+        availableVoices = window.speechSynthesis.getVoices();
+    }
+
     function triggerWelcomeScreen() {
         var userData = JSON.parse(localStorage.getItem('riya_user_data'));
         var userName = (userData && userData.name) ? userData.name : "User";
@@ -942,43 +952,45 @@ document.addEventListener('click', resetIdleTimer);
             badge.innerText = "🎉 HAPPY NEW YEAR 2027 🎉";
             nameEl.innerText = "স্বাগতম, " + userName + "!";
             subEl.innerText = "RIYA MOBILE & CYBERCAFE-তে আপনাকে জানাই নতুন বছর ২০২৭-এর অনেক অনেক শুভেচ্ছা ও স্বাগতম!";
-            voiceText = "Happy New Year 2027! Swagatam " + userName + ", Riya Mobile and Cybercafe te apnake janai natun bochorer shubhechha o swagatam.";
+            voiceText = "Happy New Year 2027! Welcome " + userName + ", Riya Mobile and Cybercafe te apnake janai natun bochorer shubhechha o swagatam.";
         } else {
             badge.innerText = "🔊 WELCOME TO PORTAL";
             nameEl.innerText = "স্বাগতম, " + userName + "!";
             subEl.innerText = "RIYA MOBILE & CYBERCAFE-তে আপনাকে স্বাগতম।";
-            voiceText = "Swagatam " + userName + ", Riya Mobile and Cybercafe te apnake swagatam.";
+            voiceText = "Welcome " + userName + ", Riya Mobile and Cybercafe te apnake swagatam.";
         }
 
-        // ওয়েলকাম স্ক্রিন দেখানো এবং লোডিং বার চালু করা
         splash.classList.remove('hidden');
         bar.style.width = "0%";
         setTimeout(function() { bar.style.width = "100%"; }, 100);
 
-        // বাংলা/ভারতীয় ভয়েসে কথা বলা
+        // কম্পিউটারে থাকা যেকোনো কার্যকরী ভয়েস দিয়ে কথা বলানো
         if ('speechSynthesis' in window) {
-            var speech = new SpeechSynthesisUtterance(voiceText);
-            speech.lang = "bn-IN";
-            speech.rate = 0.95;
             window.speechSynthesis.cancel();
+            var speech = new SpeechSynthesisUtterance(voiceText);
+            
+            var voices = window.speechSynthesis.getVoices();
+            // প্রথমে বাংলা, না পেলে ভারতীয় ভয়েস (en-IN / hi-IN), না পেলে ডিফল্ট ভয়েস নেবে
+            var chosenVoice = voices.find(v => v.lang.includes('bn')) || 
+                              voices.find(v => v.lang.includes('IN')) || 
+                              voices[0];
+            if (chosenVoice) {
+                speech.voice = chosenVoice;
+            }
+            speech.volume = 1; // ফুল ভলিউম
+            speech.rate = 0.95;
             window.speechSynthesis.speak(speech);
         }
 
-        // ঠিক ৬.৫ সেকেন্ড পর ওয়েলকাম স্ক্রিন সরিয়ে মূল ড্যাশবোর্ড দেখাবে
         setTimeout(function() {
             splash.classList.add('hidden');
         }, 6500);
     }
 
-    // Sign In বাটনে ক্লিক করলে ওয়েলকাম স্ক্রিন চালু হবে
+    // Sign In বাটনে ক্লিক করার সাথে সাথেই ভয়েস চালু হবে (ব্রাউজার ব্লক করবে না)
     document.addEventListener('click', function(e) {
         if (e.target && e.target.innerText && e.target.innerText.trim() === 'Sign In') {
-            setTimeout(function() {
-                var authScreen = document.getElementById('auth-screen');
-                if (authScreen && authScreen.classList.contains('hidden')) {
-                    triggerWelcomeScreen();
-                }
-            }, 200);
+            triggerWelcomeScreen();
         }
     });
 </script>
