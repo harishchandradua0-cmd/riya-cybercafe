@@ -640,11 +640,12 @@ document.addEventListener('click', resetIdleTimer);
   .success-tick { width: 65px; height: 65px; background: #2e7d32; color: white; border-radius: 50%; font-size: 38px; line-height: 65px; margin: 0 auto 12px auto; box-shadow: 0 4px 12px rgba(46,125,50,0.4); }
 </style>
 <!-- ১. নিচে ডানদিকে ভাসমান বাটন (যেকোনো সময় স্ক্যানার ওপেন বা UPI সেট করার জন্য) -->
+<!-- নিচে ডানদিকে ভাসমান বাটন -->
 <button onclick="openBillBox()" style="position:fixed; bottom:15px; right:15px; z-index:99998; background:#1565c0; color:#fff; border:none; padding:10px 16px; border-radius:25px; font-weight:bold; cursor:pointer; box-shadow:0 4px 10px rgba(0,0,0,0.3);">🧾 QR / Bill</button>
 
-<!-- ২. পেমেন্ট ও স্ক্যানার পপ-আপ বক্স -->
+<!-- পেমেন্ট ও স্ক্যানার পপ-আপ বক্স -->
 <div id="qrBillPopup">
-  <div class="qr-card" style="min-height: 325px;">
+  <div class="qr-card" style="min-height: 330px;">
     <span class="qr-close" onclick="closeQrPopup()">&times;</span>
     
     <!-- বাম দিক: কাজের বিবরণ ও রেট -->
@@ -662,26 +663,30 @@ document.addEventListener('click', resetIdleTimer);
         <button type="button" onclick="verifyPaymentEffect()" style="background:#2e7d32; color:#fff; border:none; padding:10px; border-radius:6px; font-size:15px; font-weight:bold; cursor:pointer; margin-top:5px;">✔ Confirm Payment</button>
       </div>
 
-      <!-- ডান দিক: যার যার আলাদা QR ও UPI ID -->
+      <!-- ডান দিক: যে যার নিজের স্ক্যানার যোগ করার অংশ -->
       <div class="qr-right">
         <h4 style="margin:0 0 8px 0; color:#5e35b1;">Scan & Pay</h4>
-        <img id="dynamicQrImg" src="" alt="UPI QR" style="width:150px; height:150px; border:1px solid #ddd; padding:5px; border-radius:8px;">
+        <img id="dynamicQrImg" src="" alt="QR Scanner" style="display:none; width:150px; height:150px; border:1px solid #ddd; padding:5px; border-radius:8px; object-fit:contain;">
         
-        <p id="qrOwnerName" style="font-size:13px; font-weight:bold; color:#222; margin:6px 0 2px 0;"></p>
+        <p id="qrOwnerName" style="font-size:13px; font-weight:bold; color:#222; margin:6px 0 2px 0;">কোনো স্ক্যানার যোগ করা নেই</p>
         <p id="qrOwnerUpi" style="font-size:12px; font-weight:bold; color:#5e35b1; background:#f3e5f5; padding:3px 8px; border-radius:4px; margin:0 0 8px 0;"></p>
         
-        <button type="button" onclick="toggleQrSettings()" style="background:#eee; border:1px solid #bbb; padding:4px 10px; border-radius:4px; font-size:11px; cursor:pointer; color:#333;">⚙️ Add / Change My UPI</button>
+        <button type="button" onclick="toggleQrSettings()" style="background:#5e35b1; color:#fff; border:none; padding:5px 12px; border-radius:4px; font-size:12px; font-weight:bold; cursor:pointer;">➕ Add / Change Scanner</button>
 
-        <!-- যে যার নিজের নাম ও UPI ID দেওয়ার ঘর -->
-        <div id="qrSettingsBox" style="display:none; margin-top:8px; background:#f9f9f9; padding:8px; border:1px solid #ddd; border-radius:6px; width:100%; box-sizing:border-box;">
+        <!-- যে যার নিজের নাম, UPI ও QR ছবি দেওয়ার ঘর -->
+        <div id="qrSettingsBox" style="display:none; margin-top:8px; background:#f9f9f9; padding:8px; border:1px solid #ddd; border-radius:6px; width:100%; box-sizing:border-box; text-align:left;">
           <input type="text" id="setAccName" placeholder="আপনার নাম লিখুন" style="width:100%; padding:5px; margin-bottom:5px; font-size:12px; box-sizing:border-box;">
           <input type="text" id="setAccUpi" placeholder="আপনার UPI ID (যেমন: name@ybl)" style="width:100%; padding:5px; margin-bottom:5px; font-size:12px; box-sizing:border-box;">
-          <button type="button" onclick="saveCustomQr()" style="background:#2e7d32; color:#fff; border:none; padding:5px 10px; border-radius:4px; font-size:12px; cursor:pointer; width:100%;">Save My UPI</button>
+          
+          <label style="font-size:11px; font-weight:bold; color:#444; display:block; margin-bottom:3px;">অথবা QR স্ক্যানার ছবি দিন:</label>
+          <input type="file" id="setAccQrFile" accept="image/*" style="width:100%; font-size:11px; margin-bottom:6px;">
+          
+          <button type="button" onclick="saveCustomQr()" style="background:#2e7d32; color:#fff; border:none; padding:6px; border-radius:4px; font-size:12px; cursor:pointer; width:100%; font-weight:bold;">Save Scanner</button>
         </div>
       </div>
     </div>
 
-    <!-- ৩. ৫ সেকেন্ড সার্চিং ও সাকসেসফুল স্ক্রিন -->
+    <!-- ৫ সেকেন্ড সার্চিং ও সাকসেসফুল স্ক্রিন -->
     <div id="billStatusView" style="display:none; width:100%; flex-direction:column; justify-content:center; align-items:center; text-align:center; padding:20px;">
       <div id="searchingState">
         <div class="loader-ring"></div>
@@ -704,51 +709,66 @@ document.addEventListener('click', resetIdleTimer);
   let leftForWork = false;
   const qrApi = ["https://api.", "qrserver", ".com/v1/create-qr-code/?size=160x160&data="].join("");
 
-  // যে ইউজার লগইন করবে, ড্যাশবোর্ডে তার নাম পড়ে আলাদা চাবি (Key) তৈরি করবে
+  // লগইন করা ইউজারের নাম অনুযায়ী আলাদা স্টোরেজ চাবি তৈরি
   function getUserKey() {
-    let pageText = document.body.innerText.toUpperCase();
-    if (pageText.includes("HARISH")) return "qr_acc_HARISH";
-
-    // ড্যাশবোর্ডের ওপরের প্রোফাইল নাম খুঁজে বের করা
-    let profileEl = document.querySelector('#userName, .user-name, .profile-name, .topbar span, header span');
-    let detectedName = profileEl ? profileEl.innerText.trim().toUpperCase() : "";
-    let storedUser = localStorage.getItem('currentUser') || sessionStorage.getItem('currentUser') || detectedName || "NEW_USER";
-    
-    return "qr_acc_" + storedUser.replace(/[^A-Z0-9]/g, '_');
+    let headerArea = document.querySelector('header, .header, .topbar, .navbar, #userDisplay, .user-info, .user-name, #userName');
+    let headerText = headerArea ? headerArea.innerText.trim().toUpperCase() : "";
+    let loggedUser = (localStorage.getItem('loggedInUser') || localStorage.getItem('currentUser') || sessionStorage.getItem('currentUser') || headerText || "DEFAULT_USER").toUpperCase();
+    return "scanner_user_" + loggedUser.replace(/[^A-Z0-9]/g, '_').slice(0, 20);
   }
 
+  // শুরুতে কোনো স্ক্যানার থাকবে না, ইউজার যা সেভ করবে শুধু তাই দেখাবে
   function getSavedAccount() {
-    let key = getUserKey();
-    let saved = JSON.parse(localStorage.getItem(key));
-    if (saved && saved.upi) return saved;
-
-    // বাবার অ্যাকাউন্টের জন্য ডিফল্ট সেট করা থাকল
-    if (key === "qr_acc_HARISH") {
-      return { name: "Mr HARISH CHANDRA DUA", upi: "harishxhandradua0@ybl" };
-    }
-    // অন্য যেকোনো নতুন ইউজারের জন্য শুরুতে ফাঁকা থাকবে
-    return { name: "আপনার নাম দিন", upi: "" };
+    let saved = JSON.parse(localStorage.getItem(getUserKey()));
+    return (saved && (saved.upi || saved.customImg)) ? saved : { name: "", upi: "", customImg: "" };
   }
 
   function toggleQrSettings() {
     let box = document.getElementById('qrSettingsBox');
     let acc = getSavedAccount();
-    document.getElementById('setAccName').value = acc.upi ? acc.name : "";
+    document.getElementById('setAccName').value = acc.name || "";
     document.getElementById('setAccUpi').value = acc.upi || "";
+    document.getElementById('setAccQrFile').value = "";
     box.style.display = box.style.display === 'none' ? 'block' : 'none';
   }
 
   function saveCustomQr() {
     let newName = document.getElementById('setAccName').value.trim();
     let newUpi = document.getElementById('setAccUpi').value.trim();
-    if (!newName || !newUpi) {
-      alert("দয়া করে আপনার নাম এবং সঠিক UPI ID লিখুন!");
+    let fileInput = document.getElementById('setAccQrFile');
+
+    if (!newName) {
+      alert("দয়া করে আপনার নাম লিখুন!");
       return;
     }
-    localStorage.setItem(getUserKey(), JSON.stringify({ name: newName, upi: newUpi }));
-    document.getElementById('qrSettingsBox').style.display = 'none';
-    calcBill();
-    alert("আপনার নিজের নাম ও UPI ID সেভ হয়েছে!");
+
+    if (fileInput.files && fileInput.files[0]) {
+      let reader = new FileReader();
+      reader.onload = function(e) {
+        localStorage.setItem(getUserKey(), JSON.stringify({
+          name: newName,
+          upi: newUpi,
+          customImg: e.target.result
+        }));
+        document.getElementById('qrSettingsBox').style.display = 'none';
+        calcBill();
+        alert("আপনার স্ক্যানার সফলভাবে যোগ হয়েছে!");
+      };
+      reader.readAsDataURL(fileInput.files[0]);
+    } else {
+      if (!newUpi) {
+        alert("দয়া করে আপনার UPI ID লিখুন অথবা QR স্ক্যানারের ছবি দিন!");
+        return;
+      }
+      localStorage.setItem(getUserKey(), JSON.stringify({
+        name: newName,
+        upi: newUpi,
+        customImg: ""
+      }));
+      document.getElementById('qrSettingsBox').style.display = 'none';
+      calcBill();
+      alert("আপনার স্ক্যানার সফলভাবে যোগ হয়েছে!");
+    }
   }
 
   function openBillBox() {
@@ -768,21 +788,27 @@ document.addEventListener('click', resetIdleTimer);
   function calcBill() {
     let acc = getSavedAccount();
     let imgEl = document.getElementById('dynamicQrImg');
-    let upiTextEl = document.getElementById('qrOwnerUpi');
-    document.getElementById('qrOwnerName').innerText = acc.name;
-    
+    let nameEl = document.getElementById('qrOwnerName');
+    let upiEl = document.getElementById('qrOwnerUpi');
     let total = (Number(document.getElementById('qGovt').value) || 0) + (Number(document.getElementById('qServ').value) || 0);
     document.getElementById('qTotal').innerText = total;
 
-    if (!acc.upi) {
+    if (!acc.upi && !acc.customImg) {
       imgEl.style.display = 'none';
-      upiTextEl.innerText = "নিচে আপনার UPI ID সেট করুন";
+      nameEl.innerText = "কোনো স্ক্যানার যোগ করা নেই";
+      upiEl.innerText = "নিচে ক্লিক করে আপনার স্ক্যানার যোগ করুন";
       document.getElementById('qrSettingsBox').style.display = 'block';
     } else {
+      nameEl.innerText = acc.name;
       imgEl.style.display = 'block';
-      upiTextEl.innerText = "UPI: " + acc.upi;
-      let upiLink = `upi://pay?pa=${acc.upi}&pn=${encodeURIComponent(acc.name)}&cu=INR` + (total > 0 ? `&am=${total}` : "");
-      imgEl.src = qrApi + encodeURIComponent(upiLink);
+      if (acc.customImg) {
+        imgEl.src = acc.customImg;
+        upiEl.innerText = acc.upi ? ("UPI: " + acc.upi) : "Personal QR Scanner";
+      } else {
+        upiEl.innerText = "UPI: " + acc.upi;
+        let upiLink = `upi://pay?pa=${acc.upi}&pn=${encodeURIComponent(acc.name)}&cu=INR` + (total > 0 ? `&am=${total}` : "");
+        imgEl.src = qrApi + encodeURIComponent(upiLink);
+      }
     }
   }
 
@@ -795,7 +821,6 @@ document.addEventListener('click', resetIdleTimer);
     document.getElementById('searchingState').style.display = 'block';
     document.getElementById('successState').style.display = 'none';
 
-    // ৫ সেকেন্ড সার্চিং দেখানোর পর Successful দেখাবে
     setTimeout(() => {
       document.getElementById('searchingState').style.display = 'none';
       document.getElementById('paidAmountShow').innerText = total;
