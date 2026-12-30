@@ -989,10 +989,19 @@ document.addEventListener('click', resetIdleTimer);
         }
     });
 // প্রতিটি ইউজারের জন্য আলাদা ব্যালেন্স কী (Key) তৈরি করা
-function getUserBalKey() {
+// লগইন করার সময় যে মোবাইল/ইমেইল লেখা হচ্ছে তা সরাসরি ধরে আলাদা ব্যালেন্স তৈরি করা
+function getActiveUserId() {
+    var savedId = sessionStorage.getItem('riya_active_login_id');
+    if (savedId) return savedId;
     var userData = JSON.parse(localStorage.getItem('riya_user_data'));
-    var userId = (userData && userData.mobile) ? userData.mobile : ((userData && userData.email) ? userData.email : "default");
-    return 'riya_only_bal_' + userId;
+    if (userData && (userData.mobile || userData.email)) {
+        return (userData.mobile || userData.email).trim().toLowerCase();
+    }
+    return "guest";
+}
+
+function getUserBalKey() {
+    return 'riya_only_bal_' + getActiveUserId();
 }
 
 function getCurrentUserBal() {
@@ -1035,8 +1044,21 @@ function editOnlyBalance() {
     }
 }
 
-// Confirm Payment-এ ক্লিক করলে শুধুমাত্র বর্তমান অ্যাকাউন্ট থেকে টাকা বিয়োগ হবে
+// Sign In এবং Confirm Payment-এর সাথে যুক্ত করা
 document.addEventListener('click', function(e) {
+    // ১. Sign In বাটনে ক্লিক করার সাথে সাথে ইনপুট বক্স থেকে ইউজারের নম্বর/ইমেইল সেভ করা
+    if (e.target && e.target.innerText && e.target.innerText.trim() === 'Sign In') {
+        var authInputs = document.querySelectorAll('#auth-screen input');
+        for (var i = 0; i < authInputs.length; i++) {
+            if (authInputs[i].type !== 'password' && authInputs[i].value.trim() !== '') {
+                sessionStorage.setItem('riya_active_login_id', authInputs[i].value.trim().toLowerCase());
+                break;
+            }
+        }
+        setTimeout(refreshUserBalUI, 250);
+    }
+
+    // ২. Confirm Payment-এ ক্লিক করলে শুধুমাত্র বর্তমান অ্যাকাউন্ট থেকে টাকা বিয়োগ হবে
     if (e.target && e.target.innerText && e.target.innerText.includes('Confirm Payment')) {
         var modal = e.target.closest('div');
         var totalMatch = modal ? modal.innerText.match(/Total:\s*₹\s*(\d+(\.\d+)?)/) : null;
@@ -1051,10 +1073,6 @@ document.addEventListener('click', function(e) {
                 alert("⚠️ আপনার Available Balance-এ পর্যাপ্ত টাকা নেই!");
             }
         }
-    }
-    // লগইন করার সাথে সাথে ওই ইউজারের নিজস্ব ব্যালেন্স লোড হবে
-    if (e.target && e.target.innerText && e.target.innerText.trim() === 'Sign In') {
-        setTimeout(refreshUserBalUI, 300);
     }
 });
 </script>
