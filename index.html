@@ -965,18 +965,20 @@ document.addEventListener('click', resetIdleTimer);
         var bar = document.getElementById('splash-bar');
 
         var voiceText = "";
+       var voiceText = "";
         if (isJan1_2027) {
             badge.innerText = "🎉 HAPPY NEW YEAR 2027 🎉";
             nameEl.innerText = "স্বাগতম, " + userName + "!";
             subEl.innerText = "RIYA MOBILE & CYBERCAFE-তে আপনাকে জানাই নতুন বছর ২০২৭-এর অনেক অনেক শুভেচ্ছা ও স্বাগতম!";
-            voiceText = "Happy New Year 2027! Welcome " + userName + ", to Riya Mobile and Cybercafe.";
+            voiceText = "হ্যাপি নিউ ইয়ার ২০২৭! স্বাগতম " + userName + ", রিয়া মোবাইল অ্যান্ড সাইবার ক্যাফে-তে আপনাকে জানাই নতুন বছরের অনেক অনেক শুভেচ্ছা ও স্বাগতম।";
         } else {
             badge.innerText = "🔊 WELCOME TO PORTAL";
             nameEl.innerText = "স্বাগতম, " + userName + "!";
             subEl.innerText = "RIYA MOBILE & CYBERCAFE-তে আপনাকে স্বাগতম।";
-            voiceText = "Welcome " + userName + ", to Riya Mobile and Cybercafe.";
+            voiceText = "স্বাগতম " + userName + ", রিয়া মোবাইল অ্যান্ড সাইবার ক্যাফে-তে আপনাকে স্বাগতম।";
         }
-      splash.classList.remove('hidden');
+
+        splash.classList.remove('hidden');
         splash.style.display = "flex";
         bar.style.width = "0%";
         setTimeout(function() { bar.style.width = "100%"; }, 100);
@@ -984,16 +986,14 @@ document.addEventListener('click', resetIdleTimer);
         if ('speechSynthesis' in window) {
             window.speechSynthesis.cancel();
             var speech = new SpeechSynthesisUtterance(voiceText);
+            speech.lang = "bn-IN";
             var voices = window.speechSynthesis.getVoices();
-            var chosenVoice = voices.find(function(v) { return v.lang.indexOf('bn') !== -1; }) ||
-                              voices.find(function(v) { return v.lang.indexOf('en-IN') !== -1; }) ||
-                              voices[0];
-            if (chosenVoice) speech.voice = chosenVoice;
+            var bnVoice = voices.find(function(v) { return v.lang.indexOf('bn') !== -1; });
+            if (bnVoice) speech.voice = bnVoice;
             speech.volume = 1;
             speech.rate = 0.92;
             window.speechSynthesis.speak(speech);
         }
-
         setTimeout(function() {
             splash.style.display = "none";
         }, 6500);
