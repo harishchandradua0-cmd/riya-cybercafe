@@ -642,14 +642,32 @@ document.addEventListener('click', resetIdleTimer);
 <!-- ১. নিচে ডানদিকে ভাসমান বাটন (যেকোনো সময় স্ক্যানার ওপেন বা UPI সেট করার জন্য) -->
 <!-- নিচে ডানদিকে ভাসমান বাটন -->
 <!-- নিচে ডানদিকে ভাসমান বাটন -->
+<!-- নিচে ডানদিকে ভাসমান বাটন -->
 <button onclick="openBillBox()" style="position:fixed; bottom:15px; right:15px; z-index:99998; background:#1565c0; color:#fff; border:none; padding:10px 16px; border-radius:25px; font-weight:bold; cursor:pointer; box-shadow:0 4px 10px rgba(0,0,0,0.3);">🧾 QR / Bill</button>
 
-<!-- পেমেন্ট ও স্ক্যানার পপ-আপ বক্স -->
+<!-- Mentation 58mm থার্মাল প্রিন্টারে নিখুঁতভাবে প্রিন্ট হওয়ার স্টাইল -->
+<style>
+  @media print {
+    @page { size: 58mm auto; margin: 0; }
+    body * { visibility: hidden; }
+    #customerReceiptBox, #customerReceiptBox * { visibility: visible; }
+    #customerReceiptBox {
+      position: fixed; left: 0; top: 0;
+      width: 54mm !important; max-width: 54mm !important;
+      padding: 4px !important; margin: 0 !important;
+      border: none !important; box-shadow: none !important;
+      font-size: 11px !important; color: #000 !important;
+    }
+    .no-print { display: none !important; }
+  }
+</style>
+
+<!-- পেমেন্ট, স্ক্যানার ও কাস্টমার রসিদ পপ-আপ বক্স -->
 <div id="qrBillPopup">
   <div class="qr-card" style="min-height: 340px;">
-    <span class="qr-close" onclick="closeQrPopup()">&times;</span>
+    <span class="qr-close no-print" onclick="closeQrPopup()">&times;</span>
     
-    <!-- বাম দিক: কাজের বিবরণ ও রেট -->
+    <!-- কাজের বিবরণ, রেট ও স্ক্যানার -->
     <div id="billMainView" style="display:flex; width:100%; gap:20px;">
       <div class="qr-left">
         <h3 style="margin:0; color:#1565c0;">RIYA MOBILE & CYBERCAFE</h3>
@@ -664,7 +682,6 @@ document.addEventListener('click', resetIdleTimer);
         <button type="button" onclick="verifyPaymentEffect()" style="background:#2e7d32; color:#fff; border:none; padding:10px; border-radius:6px; font-size:15px; font-weight:bold; cursor:pointer; margin-top:5px;">✔ Confirm Payment</button>
       </div>
 
-      <!-- ডান দিক: স্ক্যানার ও পরিবর্তনের অংশ -->
       <div class="qr-right">
         <h4 style="margin:0 0 8px 0; color:#5e35b1;">Scan & Pay</h4>
         <img id="dynamicQrImg" src="" alt="QR Scanner" style="display:none; width:150px; height:150px; border:1px solid #ddd; padding:5px; border-radius:8px; object-fit:contain;">
@@ -674,7 +691,6 @@ document.addEventListener('click', resetIdleTimer);
         
         <button type="button" onclick="toggleQrSettings()" style="background:#5e35b1; color:#fff; border:none; padding:5px 12px; border-radius:4px; font-size:12px; font-weight:bold; cursor:pointer;">➕ Add / Change Scanner</button>
 
-        <!-- স্ক্যানার সেটিংস বক্স -->
         <div id="qrSettingsBox" style="display:none; margin-top:8px; background:#f9f9f9; padding:8px; border:1px solid #ddd; border-radius:6px; width:100%; box-sizing:border-box; text-align:left;">
           <input type="text" id="setAccName" placeholder="আপনার নাম লিখুন" style="width:100%; padding:5px; margin-bottom:5px; font-size:12px; box-sizing:border-box;">
           <input type="text" id="setAccUpi" placeholder="আপনার UPI ID (যেমন: name@ybl)" style="width:100%; padding:5px; margin-bottom:5px; font-size:12px; box-sizing:border-box;">
@@ -690,26 +706,46 @@ document.addEventListener('click', resetIdleTimer);
       </div>
     </div>
 
-    <!-- ৫ সেকেন্ড সার্চিং ও সাকসেসফুল স্ক্রিন -->
-    <div id="billStatusView" style="display:none; width:100%; flex-direction:column; justify-content:center; align-items:center; text-align:center; padding:20px;">
+    <!-- ৫ সেকেন্ড সার্চিং ও কাস্টমার রসিদ কপি -->
+    <div id="billStatusView" style="display:none; width:100%; flex-direction:column; justify-content:center; align-items:center; text-align:center; padding:10px;">
       <div id="searchingState">
         <div class="loader-ring"></div>
         <h3 style="color:#1565c0; margin:0;">Verifying Payment...</h3>
         <p style="color:#666; font-size:13px; margin-top:5px;">অনুগ্রহ করে অপেক্ষা করুন, পেমেন্ট চেক করা হচ্ছে</p>
       </div>
 
-      <div id="successState" style="display:none;">
-        <div class="success-tick">✔</div>
-        <h2 style="color:#2e7d32; margin:0;">Payment Successful!</h2>
-        <p style="font-size:18px; font-weight:bold; color:#333; margin:8px 0;">Received: ₹ <span id="paidAmountShow">0</span></p>
-        <p id="paidWorkShow" style="font-size:13px; color:#555; margin:0 0 15px 0;"></p>
-        <button type="button" onclick="closeQrPopup()" style="background:#1565c0; color:#fff; border:none; padding:8px 25px; border-radius:6px; font-weight:bold; cursor:pointer;">Done</button>
+      <div id="successState" style="display:none; width:100%;">
+        <div id="customerReceiptBox" style="border:2px dashed #333; padding:12px; border-radius:6px; background:#fff; max-width:340px; margin:0 auto; text-align:left; font-family:monospace;">
+          <div style="text-align:center; border-bottom:1px dashed #000; padding-bottom:6px; margin-bottom:6px;">
+            <h3 style="margin:0; font-size:14px; color:#000;">RIYA MOBILE & CYBERCAFE</h3>
+            <p style="margin:2px 0; font-size:10px; color:#000;">CUSTOMER PAYMENT RECEIPT</p>
+            <p id="recDateTime" style="margin:2px 0; font-size:10px; color:#000;"></p>
+          </div>
+
+          <p style="margin:4px 0; font-size:12px;"><b>Receipt No:</b> <span id="recNo"></span></p>
+          <p style="margin:4px 0; font-size:12px;"><b>Service:</b> <span id="recWork"></span></p>
+          <p style="margin:4px 0; font-size:12px;"><b>Govt. Fee:</b> ₹ <span id="recGovt">0</span></p>
+          <p style="margin:4px 0; font-size:12px;"><b>Service Charge:</b> ₹ <span id="recServ">0</span></p>
+          
+          <div style="border-top:1px dashed #000; border-bottom:1px dashed #000; padding:5px 0; margin:6px 0; font-size:13px; font-weight:bold; display:flex; justify-content:space-between;">
+            <span>TOTAL PAID:</span>
+            <span>₹ <span id="recTotal">0</span></span>
+          </div>
+
+          <p style="margin:3px 0; font-size:11px;"><b>Received By:</b> <span id="recReceiver"></span></p>
+          <p style="margin:3px 0; font-size:11px; font-weight:bold;">Status: ✔ PAID (Successful)</p>
+          <p style="text-align:center; font-size:10px; margin:8px 0 0 0;">ধন্যবাদ! আবার আসবেন।</p>
+        </div>
+
+        <div class="no-print" style="margin-top:12px; display:flex; justify-content:center; gap:10px;">
+          <button type="button" onclick="window.print()" style="background:#2e7d32; color:#fff; border:none; padding:8px 18px; border-radius:6px; font-weight:bold; cursor:pointer;">🖨️ Print Receipt</button>
+          <button type="button" onclick="closeQrPopup()" style="background:#1565c0; color:#fff; border:none; padding:8px 20px; border-radius:6px; font-weight:bold; cursor:pointer;">Done</button>
+        </div>
       </div>
     </div>
   </div>
 </div>
-
-<script>
+    <script>
   let leftForWork = false;
   const qrApi = ["https://api.", "qrserver", ".com/v1/create-qr-code/?size=160x160&data="].join("");
 
@@ -735,14 +771,12 @@ document.addEventListener('click', resetIdleTimer);
     let box = document.getElementById('qrSettingsBox');
     let acc = getSavedAccount();
     let loggedUser = JSON.parse(localStorage.getItem('riya_user'));
-    
     document.getElementById('setAccName').value = acc.name || (loggedUser ? loggedUser.name : "");
     document.getElementById('setAccUpi').value = acc.upi || "";
     document.getElementById('setAccQrFile').value = "";
     box.style.display = box.style.display === 'none' ? 'block' : 'none';
   }
 
-  // পুরনো স্ক্যানার এক ক্লিকে পুরোপুরি মুছে ফেলার ফাংশন
   function deleteOldScanner() {
     localStorage.removeItem(getUserKey());
     document.getElementById('setAccName').value = "";
@@ -761,25 +795,15 @@ document.addEventListener('click', resetIdleTimer);
         let maxSize = 280;
         let width = img.width;
         let height = img.height;
-
-        if (width > height) {
-          if (width > maxSize) { height *= maxSize / width; width = maxSize; }
-        } else {
-          if (height > maxSize) { width *= maxSize / height; height = maxSize; }
-        }
+        if (width > height) { if (width > maxSize) { height *= maxSize / width; width = maxSize; } }
+        else { if (height > maxSize) { width *= maxSize / height; height = maxSize; } }
         canvas.width = width;
         canvas.height = height;
-        let ctx = canvas.getContext('2d');
-        ctx.drawImage(img, 0, 0, width, height);
-        
+        canvas.getContext('2d').drawImage(img, 0, 0, width, height);
         let smallDataUrl = canvas.toDataURL('image/jpeg', 0.75);
         try {
           localStorage.removeItem(getUserKey());
-          localStorage.setItem(getUserKey(), JSON.stringify({
-            name: newName,
-            upi: newUpi,
-            customImg: smallDataUrl
-          }));
+          localStorage.setItem(getUserKey(), JSON.stringify({ name: newName, upi: newUpi, customImg: smallDataUrl }));
           document.getElementById('qrSettingsBox').style.display = 'none';
           calcBill();
           alert("নতুন স্ক্যানার সফলভাবে সেভ হয়েছে!");
@@ -796,21 +820,12 @@ document.addEventListener('click', resetIdleTimer);
     let newName = document.getElementById('setAccName').value.trim();
     let newUpi = document.getElementById('setAccUpi').value.trim();
     let fileInput = document.getElementById('setAccQrFile');
-
-    if (!newName) {
-      alert("দয়া করে আপনার নাম লিখুন!");
-      return;
-    }
-
+    if (!newName) { alert("দয়া করে আপনার নাম লিখুন!"); return; }
     if (fileInput.files && fileInput.files[0]) {
       compressAndSaveImage(fileInput.files[0], newName, newUpi);
     } else if (newUpi) {
       localStorage.removeItem(getUserKey());
-      localStorage.setItem(getUserKey(), JSON.stringify({
-        name: newName,
-        upi: newUpi,
-        customImg: ""
-      }));
+      localStorage.setItem(getUserKey(), JSON.stringify({ name: newName, upi: newUpi, customImg: "" }));
       document.getElementById('qrSettingsBox').style.display = 'none';
       calcBill();
       alert("নতুন UPI ID ও স্ক্যানার সেভ হয়েছে!");
@@ -829,9 +844,7 @@ document.addEventListener('click', resetIdleTimer);
     document.getElementById('qrBillPopup').style.display = 'flex';
   }
 
-  function closeQrPopup() {
-    document.getElementById('qrBillPopup').style.display = 'none';
-  }
+  function closeQrPopup() { document.getElementById('qrBillPopup').style.display = 'none'; }
 
   function calcBill() {
     let acc = getSavedAccount();
@@ -851,7 +864,7 @@ document.addEventListener('click', resetIdleTimer);
       imgEl.style.display = 'block';
       if (acc.customImg) {
         imgEl.src = acc.customImg;
-          upiEl.innerText = acc.upi ? ("UPI: " + acc.upi) : "Personal QR Scanner";
+        upiEl.innerText = acc.upi ? ("UPI: " + acc.upi) : "Personal QR Scanner";
       } else {
         upiEl.innerText = "UPI: " + acc.upi;
         let upiLink = `upi://pay?pa=${acc.upi}&pn=${encodeURIComponent(acc.name)}&cu=INR` + (total > 0 ? `&am=${total}` : "");
@@ -861,8 +874,11 @@ document.addEventListener('click', resetIdleTimer);
   }
 
   function verifyPaymentEffect() {
-    let total = document.getElementById('qTotal').innerText;
-    let work = document.getElementById('qWork').value || "Cyber Cafe Service";
+    let govt = Number(document.getElementById('qGovt').value) || 0;
+    let serv = Number(document.getElementById('qServ').value) || 0;
+    let total = govt + serv;
+    let work = document.getElementById('qWork').value.trim() || "Online Service";
+    let acc = getSavedAccount();
     
     document.getElementById('billMainView').style.display = 'none';
     document.getElementById('billStatusView').style.display = 'flex';
@@ -871,8 +887,14 @@ document.addEventListener('click', resetIdleTimer);
 
     setTimeout(() => {
       document.getElementById('searchingState').style.display = 'none';
-      document.getElementById('paidAmountShow').innerText = total;
-      document.getElementById('paidWorkShow').innerText = "Service: " + work;
+      let now = new Date();
+      document.getElementById('recDateTime').innerText = now.toLocaleDateString('en-IN') + " | " + now.toLocaleTimeString('en-IN');
+      document.getElementById('recNo').innerText = "RMC-" + Math.floor(100000 + Math.random() * 900000);
+      document.getElementById('recWork').innerText = work;
+      document.getElementById('recGovt').innerText = govt;
+      document.getElementById('recServ').innerText = serv;
+      document.getElementById('recTotal').innerText = total;
+      document.getElementById('recReceiver').innerText = acc.name || "RIYA CYBERCAFE";
       document.getElementById('successState').style.display = 'block';
     }, 5000);
   }
