@@ -639,12 +639,15 @@ document.addEventListener('click', resetIdleTimer);
   .loader-ring { border: 5px solid #f3f3f3; border-top: 5px solid #1565c0; border-radius: 50%; width: 55px; height: 55px; animation: spin 1s linear infinite; margin: 0 auto 15px auto; }
   .success-tick { width: 65px; height: 65px; background: #2e7d32; color: white; border-radius: 50%; font-size: 38px; line-height: 65px; margin: 0 auto 12px auto; box-shadow: 0 4px 12px rgba(46,125,50,0.4); }
 </style>
+<!-- ১. নিচে ডানদিকে ভাসমান বাটন (যেকোনো সময় স্ক্যানার ওপেন বা UPI সেট করার জন্য) -->
+<button onclick="openBillBox()" style="position:fixed; bottom:15px; right:15px; z-index:99998; background:#1565c0; color:#fff; border:none; padding:10px 16px; border-radius:25px; font-weight:bold; cursor:pointer; box-shadow:0 4px 10px rgba(0,0,0,0.3);">🧾 QR / Bill</button>
 
+<!-- ২. পেমেন্ট ও স্ক্যানার পপ-আপ বক্স -->
 <div id="qrBillPopup">
-  <div class="qr-card" style="min-height: 310px;">
+  <div class="qr-card" style="min-height: 325px;">
     <span class="qr-close" onclick="closeQrPopup()">&times;</span>
     
-    <!-- ১. মূল বিলিং ও স্ক্যানার অংশ -->
+    <!-- বাম দিক: কাজের বিবরণ ও রেট -->
     <div id="billMainView" style="display:flex; width:100%; gap:20px;">
       <div class="qr-left">
         <h3 style="margin:0; color:#1565c0;">RIYA MOBILE & CYBERCAFE</h3>
@@ -656,26 +659,29 @@ document.addEventListener('click', resetIdleTimer);
         <input type="number" id="qServ" oninput="calcBill()">
         <div class="qr-total">Total: ₹ <span id="qTotal">0</span></div>
         
-        <!-- পেমেন্ট কনফার্ম করার বাটন -->
         <button type="button" onclick="verifyPaymentEffect()" style="background:#2e7d32; color:#fff; border:none; padding:10px; border-radius:6px; font-size:15px; font-weight:bold; cursor:pointer; margin-top:5px;">✔ Confirm Payment</button>
       </div>
 
+      <!-- ডান দিক: যার যার আলাদা QR ও UPI ID -->
       <div class="qr-right">
         <h4 style="margin:0 0 8px 0; color:#5e35b1;">Scan & Pay</h4>
-        <img id="dynamicQrImg" src="" alt="PhonePe QR" style="width:160px; height:160px; border:1px solid #ddd; padding:5px; border-radius:8px;">
-        <p id="qrOwnerName" style="font-size:12px; font-weight:bold; color:#333; margin:6px 0;">Mr HARISH CHANDRA DUA</p>
+        <img id="dynamicQrImg" src="" alt="UPI QR" style="width:150px; height:150px; border:1px solid #ddd; padding:5px; border-radius:8px;">
         
-        <button type="button" onclick="toggleQrSettings()" style="background:#eee; border:1px solid #bbb; padding:4px 10px; border-radius:4px; font-size:11px; cursor:pointer; color:#333;">⚙️ Add / Change QR</button>
+        <p id="qrOwnerName" style="font-size:13px; font-weight:bold; color:#222; margin:6px 0 2px 0;"></p>
+        <p id="qrOwnerUpi" style="font-size:12px; font-weight:bold; color:#5e35b1; background:#f3e5f5; padding:3px 8px; border-radius:4px; margin:0 0 8px 0;"></p>
+        
+        <button type="button" onclick="toggleQrSettings()" style="background:#eee; border:1px solid #bbb; padding:4px 10px; border-radius:4px; font-size:11px; cursor:pointer; color:#333;">⚙️ Add / Change My UPI</button>
 
+        <!-- যে যার নিজের নাম ও UPI ID দেওয়ার ঘর -->
         <div id="qrSettingsBox" style="display:none; margin-top:8px; background:#f9f9f9; padding:8px; border:1px solid #ddd; border-radius:6px; width:100%; box-sizing:border-box;">
           <input type="text" id="setAccName" placeholder="আপনার নাম লিখুন" style="width:100%; padding:5px; margin-bottom:5px; font-size:12px; box-sizing:border-box;">
-          <input type="text" id="setAccUpi" placeholder="UPI ID (যেমন: name@ybl)" style="width:100%; padding:5px; margin-bottom:5px; font-size:12px; box-sizing:border-box;">
-          <button type="button" onclick="saveCustomQr()" style="background:#2e7d32; color:#fff; border:none; padding:5px 10px; border-radius:4px; font-size:12px; cursor:pointer; width:100%;">Save QR</button>
+          <input type="text" id="setAccUpi" placeholder="আপনার UPI ID (যেমন: name@ybl)" style="width:100%; padding:5px; margin-bottom:5px; font-size:12px; box-sizing:border-box;">
+          <button type="button" onclick="saveCustomQr()" style="background:#2e7d32; color:#fff; border:none; padding:5px 10px; border-radius:4px; font-size:12px; cursor:pointer; width:100%;">Save My UPI</button>
         </div>
       </div>
     </div>
 
-    <!-- ২. সার্চিং (Verifying) ও সাকসেসফুল স্ক্রিন -->
+    <!-- ৩. ৫ সেকেন্ড সার্চিং ও সাকসেসফুল স্ক্রিন -->
     <div id="billStatusView" style="display:none; width:100%; flex-direction:column; justify-content:center; align-items:center; text-align:center; padding:20px;">
       <div id="searchingState">
         <div class="loader-ring"></div>
@@ -698,25 +704,37 @@ document.addEventListener('click', resetIdleTimer);
   let leftForWork = false;
   const qrApi = ["https://api.", "qrserver", ".com/v1/create-qr-code/?size=160x160&data="].join("");
 
+  // যে ইউজার লগইন করবে, ড্যাশবোর্ডে তার নাম পড়ে আলাদা চাবি (Key) তৈরি করবে
   function getUserKey() {
-    return document.body.innerText.toUpperCase().includes("HARISH") ? "qr_acc_harish" : "qr_acc_son";
+    let pageText = document.body.innerText.toUpperCase();
+    if (pageText.includes("HARISH")) return "qr_acc_HARISH";
+
+    // ড্যাশবোর্ডের ওপরের প্রোফাইল নাম খুঁজে বের করা
+    let profileEl = document.querySelector('#userName, .user-name, .profile-name, .topbar span, header span');
+    let detectedName = profileEl ? profileEl.innerText.trim().toUpperCase() : "";
+    let storedUser = localStorage.getItem('currentUser') || sessionStorage.getItem('currentUser') || detectedName || "NEW_USER";
+    
+    return "qr_acc_" + storedUser.replace(/[^A-Z0-9]/g, '_');
   }
 
   function getSavedAccount() {
     let key = getUserKey();
     let saved = JSON.parse(localStorage.getItem(key));
     if (saved && saved.upi) return saved;
-    if (key === "qr_acc_harish") {
+
+    // বাবার অ্যাকাউন্টের জন্য ডিফল্ট সেট করা থাকল
+    if (key === "qr_acc_HARISH") {
       return { name: "Mr HARISH CHANDRA DUA", upi: "harishxhandradua0@ybl" };
     }
-    return { name: "Add Your Name & UPI", upi: "harishxhandradua0@ybl" };
+    // অন্য যেকোনো নতুন ইউজারের জন্য শুরুতে ফাঁকা থাকবে
+    return { name: "আপনার নাম দিন", upi: "" };
   }
 
   function toggleQrSettings() {
     let box = document.getElementById('qrSettingsBox');
     let acc = getSavedAccount();
-    document.getElementById('setAccName').value = acc.name === "Add Your Name & UPI" ? "" : acc.name;
-    document.getElementById('setAccUpi').value = acc.upi;
+    document.getElementById('setAccName').value = acc.upi ? acc.name : "";
+    document.getElementById('setAccUpi').value = acc.upi || "";
     box.style.display = box.style.display === 'none' ? 'block' : 'none';
   }
 
@@ -724,13 +742,13 @@ document.addEventListener('click', resetIdleTimer);
     let newName = document.getElementById('setAccName').value.trim();
     let newUpi = document.getElementById('setAccUpi').value.trim();
     if (!newName || !newUpi) {
-      alert("দয়া করে নাম এবং সঠিক UPI ID লিখুন!");
+      alert("দয়া করে আপনার নাম এবং সঠিক UPI ID লিখুন!");
       return;
     }
     localStorage.setItem(getUserKey(), JSON.stringify({ name: newName, upi: newUpi }));
     document.getElementById('qrSettingsBox').style.display = 'none';
     calcBill();
-    alert("আপনার স্ক্যানার সফলভাবে সেভ হয়েছে!");
+    alert("আপনার নিজের নাম ও UPI ID সেভ হয়েছে!");
   }
 
   function openBillBox() {
@@ -749,14 +767,25 @@ document.addEventListener('click', resetIdleTimer);
 
   function calcBill() {
     let acc = getSavedAccount();
+    let imgEl = document.getElementById('dynamicQrImg');
+    let upiTextEl = document.getElementById('qrOwnerUpi');
     document.getElementById('qrOwnerName').innerText = acc.name;
+    
     let total = (Number(document.getElementById('qGovt').value) || 0) + (Number(document.getElementById('qServ').value) || 0);
     document.getElementById('qTotal').innerText = total;
-    let upiLink = `upi://pay?pa=${acc.upi}&pn=${encodeURIComponent(acc.name)}&cu=INR` + (total > 0 ? `&am=${total}` : "");
-    document.getElementById('dynamicQrImg').src = qrApi + encodeURIComponent(upiLink);
+
+    if (!acc.upi) {
+      imgEl.style.display = 'none';
+      upiTextEl.innerText = "নিচে আপনার UPI ID সেট করুন";
+      document.getElementById('qrSettingsBox').style.display = 'block';
+    } else {
+      imgEl.style.display = 'block';
+      upiTextEl.innerText = "UPI: " + acc.upi;
+      let upiLink = `upi://pay?pa=${acc.upi}&pn=${encodeURIComponent(acc.name)}&cu=INR` + (total > 0 ? `&am=${total}` : "");
+      imgEl.src = qrApi + encodeURIComponent(upiLink);
+    }
   }
 
-  // সার্চিং ও সাকসেসফুল এনিমেশন ফাংশন
   function verifyPaymentEffect() {
     let total = document.getElementById('qTotal').innerText;
     let work = document.getElementById('qWork').value || "Cyber Cafe Service";
@@ -765,6 +794,7 @@ document.addEventListener('click', resetIdleTimer);
     document.getElementById('billStatusView').style.display = 'flex';
     document.getElementById('searchingState').style.display = 'block';
     document.getElementById('successState').style.display = 'none';
+
     // ৫ সেকেন্ড সার্চিং দেখানোর পর Successful দেখাবে
     setTimeout(() => {
       document.getElementById('searchingState').style.display = 'none';
