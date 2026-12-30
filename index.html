@@ -780,30 +780,5 @@ document.addEventListener('click', resetIdleTimer);
     }
   });
 </script>
-  let workStarted = false;
-  const baseUpi = "upi://pay?pa=harishxhandradua0@ybl&pn=Mr%20HARISH%20CHANDRA%20DUA&cu=INR";
-  const qrApi = ["https://api.", "qrserver", ".com/v1/create-qr-code/?size=170x170&data="].join("");
-
-  document.addEventListener('click', e => { 
-    if(e.target.closest('a, .card, [onclick]') && !e.target.closest('#qrBillPopup')) workStarted = true; 
-  });
-
-  document.addEventListener('visibilitychange', () => {
-    if (!document.hidden && workStarted) {
-      ['qWork', 'qGovt', 'qServ'].forEach(id => document.getElementById(id).value = '');
-      document.getElementById('qTotal').innerText = '0';
-      document.getElementById('dynamicQrImg').src = qrApi + encodeURIComponent(baseUpi);
-      document.getElementById('qrBillPopup').style.display = 'flex';
-      workStarted = false;
-    }
-  });
-
-  function calcBill() {
-    let total = (Number(document.getElementById('qGovt').value) || 0) + (Number(document.getElementById('qServ').value) || 0);
-    document.getElementById('qTotal').innerText = total;
-    let upiUrl = total > 0 ? baseUpi + "&am=" + total : baseUpi;
-    document.getElementById('dynamicQrImg').src = qrApi + encodeURIComponent(upiUrl);
-  }
-</script>
 </body>
 </html>
