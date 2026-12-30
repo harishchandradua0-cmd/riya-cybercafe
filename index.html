@@ -976,7 +976,7 @@ document.addEventListener('click', resetIdleTimer);
             subEl.innerText = "RIYA MOBILE & CYBERCAFE-তে আপনাকে স্বাগতম।";
             voiceText = "Welcome " + userName + ", to Riya Mobile and Cybercafe.";
         }
-
+      splash.classList.remove('hidden');
         splash.style.display = "flex";
         bar.style.width = "0%";
         setTimeout(function() { bar.style.width = "100%"; }, 100);
