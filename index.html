@@ -935,48 +935,24 @@ document.addEventListener('click', resetIdleTimer);
 </div>
 
 <script>
-   // Sign Up করার সময় দেওয়া আসল নামটি খুঁজে বের করার ফাংশন
-    function getRealUserName() {
-        var activeId = sessionStorage.getItem('riya_active_login_id') || "";
-        var foundName = "";
-
-        for (var i = 0; i < localStorage.length; i++) {
-            var key = localStorage.key(i);
-            try {
-                var val = JSON.parse(localStorage.getItem(key));
-                if (val && typeof val === 'object') {
-                    if (Array.isArray(val)) {
-                        for (var j = 0; j < val.length; j++) {
-                            if (val[j] && val[j].name) {
-                                var m = (val[j].mobile || val[j].phone || "").toLowerCase();
-                                var e = (val[j].email || "").toLowerCase();
-                                if (activeId && (m === activeId || e === activeId)) {
-                                    return val[j].name;
-                                }
-                                foundName = val[j].name;
-                            }
-                        }
-                    } else if (val.name && val.name !== "User") {
-                        var m2 = (val.mobile || val.phone || "").toLowerCase();
-                        var e2 = (val.email || "").toLowerCase();
-                        if (activeId && (m2 === activeId || e2 === activeId)) {
-                            return val.name;
-                        }
-                        foundName = val.name;
-                    }
-                }
-            } catch (err) {}
+  // আপনার আসল নাম ও অ্যাকাউন্ট আইডি ('riya_user' থেকে সরাসরি নেওয়া)
+    function getLoggedInUserObj() {
+        try {
+            return JSON.parse(localStorage.getItem('riya_user'));
+        } catch (e) {
+            return null;
         }
-
-        var profEl = document.getElementById('prof-name') || document.getElementById('disp-name') || document.getElementById('header-user-name');
-        if (profEl && profEl.innerText.trim() !== "" && profEl.innerText.trim() !== "User") {
-            return profEl.innerText.trim();
-        }
-
-        return foundName || "User";
     }
 
-    window.showRiyaWelcome = function() {
+    function getRealUserName() {
+        var u = getLoggedInUserObj();
+        if (u && u.name) return u.name;
+        var showEl = document.getElementById('show-name');
+        if (showEl) return showEl.innerText.replace('👤', '').trim();
+        return "User";
+    }
+
+    function triggerWelcomeScreen() {
         var userName = getRealUserName();
 
         var today = new Date();
@@ -1021,104 +997,70 @@ document.addEventListener('click', resetIdleTimer);
         setTimeout(function() {
             splash.style.display = "none";
         }, 6500);
-    };
+    }
+
+    // প্রতিটি অ্যাকাউন্টের আলাদা ব্যালেন্স ('riya_user' অনুযায়ী)
+    function getUserBalKey() {
+        var u = getLoggedInUserObj();
+        var id = (u && (u.mob || u.email || u.name)) ? (u.mob || u.email || u.name).trim().toLowerCase() : "guest";
+        return 'riya_only_bal_' + id;
+    }
+
+    function getCurrentUserBal() {
+        return parseFloat(localStorage.getItem(getUserBalKey())) || 0;
+    }
+
+    function refreshUserBalUI() {
+        if (document.getElementById('only-bal-val')) {
+            document.getElementById('only-bal-val').innerText = getCurrentUserBal();
+        }
+    }
+
+    refreshUserBalUI();
+
+    function addOnlyBalance() {
+        var amt = parseFloat(document.getElementById('add-bal-input').value);
+        if (isNaN(amt) || amt <= 0) { alert("সঠিক টাকার পরিমাণ লিখুন!"); return; }
+        localStorage.setItem(getUserBalKey(), getCurrentUserBal() + amt);
+        refreshUserBalUI();
+        document.getElementById('add-bal-input').value = "";
+    }
+
+    function editOnlyBalance() {
+        var cur = getCurrentUserBal();
+        var newBal = prompt("নতুন মোট ব্যালেন্স (₹) কত রাখতে চান তা লিখুন:", cur);
+        if (newBal !== null && newBal.trim() !== "") {
+            var parsed = parseFloat(newBal);
+            if (!isNaN(parsed) && parsed >= 0) {
+                localStorage.setItem(getUserBalKey(), parsed);
+                refreshUserBalUI();
+            } else { alert("সঠিক সংখ্যা লিখুন!"); }
+        }
+    }
+
     document.addEventListener('click', function(e) {
         if (e.target && e.target.innerText && e.target.innerText.trim() === 'Sign In') {
             setTimeout(function() {
                 var authScreen = document.getElementById('auth-screen');
                 if (authScreen && authScreen.classList.contains('hidden')) {
+                    refreshUserBalUI();
                     triggerWelcomeScreen();
                 }
-            }, 200);
+            }, 250);
+        }
+        if (e.target && e.target.innerText && e.target.innerText.includes('Confirm Payment')) {
+            var modal = e.target.closest('div');
+            var totalMatch = modal ? modal.innerText.match(/Total:\s*₹\s*(\d+(\.\d+)?)/) : null;
+            var usedAmt = totalMatch ? parseFloat(totalMatch[1]) : 0;
+            var cur = getCurrentUserBal();
+            if (usedAmt > 0) {
+                if (cur >= usedAmt) {
+                    localStorage.setItem(getUserBalKey(), cur - usedAmt);
+                    refreshUserBalUI();
+                } else { alert("⚠️ আপনার Available Balance-এ পর্যাপ্ত টাকা নেই!"); }
+            }
         }
     });
-// প্রতিটি ইউজারের জন্য আলাদা ব্যালেন্স কী (Key) তৈরি করা
-// লগইন করার সময় যে মোবাইল/ইমেইল লেখা হচ্ছে তা সরাসরি ধরে আলাদা ব্যালেন্স তৈরি করা
-function getActiveUserId() {
-    var savedId = sessionStorage.getItem('riya_active_login_id');
-    if (savedId) return savedId;
-    var userData = JSON.parse(localStorage.getItem('riya_user_data'));
-    if (userData && (userData.mobile || userData.email)) {
-        return (userData.mobile || userData.email).trim().toLowerCase();
-    }
-    return "guest";
-}
-
-function getUserBalKey() {
-    return 'riya_only_bal_' + getActiveUserId();
-}
-
-function getCurrentUserBal() {
-    return parseFloat(localStorage.getItem(getUserBalKey())) || 0;
-}
-
-function refreshUserBalUI() {
-    if (document.getElementById('only-bal-val')) {
-        document.getElementById('only-bal-val').innerText = getCurrentUserBal();
-    }
-}
-
-refreshUserBalUI();
-
-// ব্যালেন্স যোগ করা (শুধুমাত্র বর্তমান লগইন করা অ্যাকাউন্টে)
-function addOnlyBalance() {
-    var amt = parseFloat(document.getElementById('add-bal-input').value);
-    if (isNaN(amt) || amt <= 0) {
-        alert("সঠিক টাকার পরিমাণ লিখুন!");
-        return;
-    }
-    var newBal = getCurrentUserBal() + amt;
-    localStorage.setItem(getUserBalKey(), newBal);
-    refreshUserBalUI();
-    document.getElementById('add-bal-input').value = "";
-}
-
-// ব্যালেন্স এডিট করা (শুধুমাত্র বর্তমান লগইন করা অ্যাকাউন্টে)
-function editOnlyBalance() {
-    var cur = getCurrentUserBal();
-    var newBal = prompt("নতুন মোট ব্যালেন্স (₹) কত রাখতে চান তা লিখুন:", cur);
-    if (newBal !== null && newBal.trim() !== "") {
-        var parsed = parseFloat(newBal);
-        if (!isNaN(parsed) && parsed >= 0) {
-            localStorage.setItem(getUserBalKey(), parsed);
-            refreshUserBalUI();
-        } else {
-            alert("সঠিক সংখ্যা লিখুন!");
-        }
-    }
-}
-
-// Sign In এবং Confirm Payment-এর সাথে যুক্ত করা
-document.addEventListener('click', function(e) {
-    // ১. Sign In বাটনে ক্লিক করার সাথে সাথে ইনপুট বক্স থেকে ইউজারের নম্বর/ইমেইল সেভ করা
-    if (e.target && e.target.innerText && e.target.innerText.trim() === 'Sign In') {
-        var authInputs = document.querySelectorAll('#auth-screen input');
-        for (var i = 0; i < authInputs.length; i++) {
-            if (authInputs[i].type !== 'password' && authInputs[i].value.trim() !== '') {
-                sessionStorage.setItem('riya_active_login_id', authInputs[i].value.trim().toLowerCase());
-                break;
-            }
-        }
-        setTimeout(refreshUserBalUI, 250);
-    }
-
-    // ২. Confirm Payment-এ ক্লিক করলে শুধুমাত্র বর্তমান অ্যাকাউন্ট থেকে টাকা বিয়োগ হবে
-    if (e.target && e.target.innerText && e.target.innerText.includes('Confirm Payment')) {
-        var modal = e.target.closest('div');
-        var totalMatch = modal ? modal.innerText.match(/Total:\s*₹\s*(\d+(\.\d+)?)/) : null;
-        var usedAmt = totalMatch ? parseFloat(totalMatch[1]) : 0;
-        var cur = getCurrentUserBal();
-
-        if (usedAmt > 0) {
-            if (cur >= usedAmt) {
-                localStorage.setItem(getUserBalKey(), cur - usedAmt);
-                refreshUserBalUI();
-            } else {
-                alert("⚠️ আপনার Available Balance-এ পর্যাপ্ত টাকা নেই!");
-            }
-        }
-    }
-});
 </script>
 </body>
 </html>
