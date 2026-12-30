@@ -167,6 +167,18 @@ body { background-color: #f1f5f9 !important; }
         <div style="margin-bottom: 15px;">
             <input type="text" id="service-search" onkeyup="filterAll()" placeholder="🔍 Search any service here (PAN, Voter, Ration, Aadhaar, Land, Passport)..." style="width: 100%; padding: 11px 16px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 13.5px; background: white; box-shadow: 0 1px 3px rgba(0,0,0,0.05); outline: none;">
         </div>
+       <!-- Available Balance (Add + Edit সুবিধাসহ) -->
+<div style="background: white; padding: 10px 16px; border-radius: 10px; box-shadow: 0 2px 6px rgba(0,0,0,0.06); margin-bottom: 14px; border-left: 5px solid #16a34a; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+    <div style="display: flex; align-items: center; gap: 8px;">
+        <span style="font-size: 14px; color: #475569; font-weight: bold;">💰 Available Balance:</span>
+        <span style="font-size: 22px; color: #16a34a; font-weight: bold;">₹ <span id="only-bal-val">0</span></span>
+        <button onclick="editOnlyBalance()" style="background: #f1f5f9; color: #0284c7; border: 1px solid #cbd5e1; padding: 4px 10px; border-radius: 5px; font-size: 12px; font-weight: bold; cursor: pointer;" title="ব্যালেন্স এডিট করুন">✏️ Edit</button>
+    </div>
+    <div style="display: flex; gap: 8px; align-items: center;">
+        <input type="number" id="add-bal-input" placeholder="ব্যালেন্স লিখুন (₹)" style="padding: 7px 12px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 13px; width: 140px;">
+        <button onclick="addOnlyBalance()" style="background: #16a34a; color: white; border: none; padding: 7px 15px; border-radius: 6px; font-weight: bold; font-size: 13px; cursor: pointer;">+ Add Balance</button>
+    </div>
+</div>
 
         <!-- আপনার বামপাশের মেনুর হুবহু একই লিংকসহ ৪ কলামের সার্ভিস বক্স -->
         <div id="portal-cards" style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 20px;"></div>
@@ -976,6 +988,58 @@ document.addEventListener('click', resetIdleTimer);
             }, 200);
         }
     });
+    // ১. ব্যালেন্স যোগ, এডিট এবং সেভ করার কোড
+var currentOnlyBal = parseFloat(localStorage.getItem('riya_only_bal')) || 0;
+if (document.getElementById('only-bal-val')) {
+    document.getElementById('only-bal-val').innerText = currentOnlyBal;
+}
+
+function addOnlyBalance() {
+    var amt = parseFloat(document.getElementById('add-bal-input').value);
+    if (isNaN(amt) || amt <= 0) {
+        alert("সঠিক টাকার পরিমাণ লিখুন!");
+        return;
+    }
+    currentOnlyBal += amt;
+    localStorage.setItem('riya_only_bal', currentOnlyBal);
+    document.getElementById('only-bal-val').innerText = currentOnlyBal;
+    document.getElementById('add-bal-input').value = "";
+}
+
+function editOnlyBalance() {
+    var newBal = prompt("নতুন মোট ব্যালেন্স (₹) কত রাখতে চান তা লিখুন:", currentOnlyBal);
+    if (newBal !== null && newBal.trim() !== "") {
+        var parsed = parseFloat(newBal);
+        if (!isNaN(parsed) && parsed >= 0) {
+            currentOnlyBal = parsed;
+            localStorage.setItem('riya_only_bal', currentOnlyBal);
+            document.getElementById('only-bal-val').innerText = currentOnlyBal;
+        } else {
+            alert("সঠিক সংখ্যা লিখুন!");
+        }
+    }
+}
+
+// ২. "Confirm Payment" বাটনে ক্লিক করলেই Total টাকা অটোমেটিক বিয়োগ হয়ে যাবে
+document.addEventListener('click', function(e) {
+    if (e.target && e.target.innerText && e.target.innerText.includes('Confirm Payment')) {
+        var modal = e.target.closest('div');
+        var totalMatch = modal ? modal.innerText.match(/Total:\s*₹\s*(\d+(\.\d+)?)/) : null;
+        var usedAmt = totalMatch ? parseFloat(totalMatch[1]) : 0;
+
+        if (usedAmt > 0) {
+            if (currentOnlyBal >= usedAmt) {
+                currentOnlyBal -= usedAmt;
+                localStorage.setItem('riya_only_bal', currentOnlyBal);
+                if (document.getElementById('only-bal-val')) {
+                    document.getElementById('only-bal-val').innerText = currentOnlyBal;
+                }
+            } else {
+                alert("⚠️ আপনার Available Balance-এ পর্যাপ্ত টাকা নেই!");
+            }
+        }
+    }
+});
 </script>
 </body>
 </html>
