@@ -641,75 +641,12 @@ document.addEventListener('click', resetIdleTimer);
 </style>
 <!-- ১. নিচে ডানদিকে ভাসমান বাটন (যেকোনো সময় স্ক্যানার ওপেন বা UPI সেট করার জন্য) -->
 <!-- নিচে ডানদিকে ভাসমান বাটন -->
-<button onclick="openBillBox()" style="position:fixed; bottom:15px; right:15px; z-index:99998; background:#1565c0; color:#fff; border:none; padding:10px 16px; border-radius:25px; font-weight:bold; cursor:pointer; box-shadow:0 4px 10px rgba(0,0,0,0.3);">🧾 QR / Bill</button>
-
-<!-- পেমেন্ট ও স্ক্যানার পপ-আপ বক্স -->
-<div id="qrBillPopup">
-  <div class="qr-card" style="min-height: 330px;">
-    <span class="qr-close" onclick="closeQrPopup()">&times;</span>
-    
-    <!-- বাম দিক: কাজের বিবরণ ও রেট -->
-    <div id="billMainView" style="display:flex; width:100%; gap:20px;">
-      <div class="qr-left">
-        <h3 style="margin:0; color:#1565c0;">RIYA MOBILE & CYBERCAFE</h3>
-        <label><b>কী কাজ করেছেন:</b></label>
-        <input type="text" id="qWork">
-        <label><b>Govt. Rate (₹):</b></label>
-        <input type="number" id="qGovt" oninput="calcBill()">
-        <label><b>Service Rate (₹):</b></label>
-        <input type="number" id="qServ" oninput="calcBill()">
-        <div class="qr-total">Total: ₹ <span id="qTotal">0</span></div>
-        
-        <button type="button" onclick="verifyPaymentEffect()" style="background:#2e7d32; color:#fff; border:none; padding:10px; border-radius:6px; font-size:15px; font-weight:bold; cursor:pointer; margin-top:5px;">✔ Confirm Payment</button>
-      </div>
-
-      <!-- ডান দিক: যে যার নিজের স্ক্যানার যোগ করার অংশ -->
-      <div class="qr-right">
-        <h4 style="margin:0 0 8px 0; color:#5e35b1;">Scan & Pay</h4>
-        <img id="dynamicQrImg" src="" alt="QR Scanner" style="display:none; width:150px; height:150px; border:1px solid #ddd; padding:5px; border-radius:8px; object-fit:contain;">
-        
-        <p id="qrOwnerName" style="font-size:13px; font-weight:bold; color:#222; margin:6px 0 2px 0;">কোনো স্ক্যানার যোগ করা নেই</p>
-        <p id="qrOwnerUpi" style="font-size:12px; font-weight:bold; color:#5e35b1; background:#f3e5f5; padding:3px 8px; border-radius:4px; margin:0 0 8px 0;"></p>
-        
-        <button type="button" onclick="toggleQrSettings()" style="background:#5e35b1; color:#fff; border:none; padding:5px 12px; border-radius:4px; font-size:12px; font-weight:bold; cursor:pointer;">➕ Add / Change Scanner</button>
-
-        <!-- যে যার নিজের নাম, UPI ও QR ছবি দেওয়ার ঘর -->
-        <div id="qrSettingsBox" style="display:none; margin-top:8px; background:#f9f9f9; padding:8px; border:1px solid #ddd; border-radius:6px; width:100%; box-sizing:border-box; text-align:left;">
-          <input type="text" id="setAccName" placeholder="আপনার নাম লিখুন" style="width:100%; padding:5px; margin-bottom:5px; font-size:12px; box-sizing:border-box;">
-          <input type="text" id="setAccUpi" placeholder="আপনার UPI ID (যেমন: name@ybl)" style="width:100%; padding:5px; margin-bottom:5px; font-size:12px; box-sizing:border-box;">
-          
-          <label style="font-size:11px; font-weight:bold; color:#444; display:block; margin-bottom:3px;">অথবা QR স্ক্যানার ছবি দিন:</label>
-          <input type="file" id="setAccQrFile" accept="image/*" style="width:100%; font-size:11px; margin-bottom:6px;">
-          
-          <button type="button" onclick="saveCustomQr()" style="background:#2e7d32; color:#fff; border:none; padding:6px; border-radius:4px; font-size:12px; cursor:pointer; width:100%; font-weight:bold;">Save Scanner</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- ৫ সেকেন্ড সার্চিং ও সাকসেসফুল স্ক্রিন -->
-    <div id="billStatusView" style="display:none; width:100%; flex-direction:column; justify-content:center; align-items:center; text-align:center; padding:20px;">
-      <div id="searchingState">
-        <div class="loader-ring"></div>
-        <h3 style="color:#1565c0; margin:0;">Verifying Payment...</h3>
-        <p style="color:#666; font-size:13px; margin-top:5px;">অনুগ্রহ করে অপেক্ষা করুন, পেমেন্ট চেক করা হচ্ছে</p>
-      </div>
-
-      <div id="successState" style="display:none;">
-        <div class="success-tick">✔</div>
-        <h2 style="color:#2e7d32; margin:0;">Payment Successful!</h2>
-        <p style="font-size:18px; font-weight:bold; color:#333; margin:8px 0;">Received: ₹ <span id="paidAmountShow">0</span></p>
-        <p id="paidWorkShow" style="font-size:13px; color:#555; margin:0 0 15px 0;"></p>
-        <button type="button" onclick="closeQrPopup()" style="background:#1565c0; color:#fff; border:none; padding:8px 25px; border-radius:6px; font-weight:bold; cursor:pointer;">Done</button>
-      </div>
-    </div>
-  </div>
-</div>
 <!-- নিচে ডানদিকে ভাসমান বাটন -->
 <button onclick="openBillBox()" style="position:fixed; bottom:15px; right:15px; z-index:99998; background:#1565c0; color:#fff; border:none; padding:10px 16px; border-radius:25px; font-weight:bold; cursor:pointer; box-shadow:0 4px 10px rgba(0,0,0,0.3);">🧾 QR / Bill</button>
 
 <!-- পেমেন্ট ও স্ক্যানার পপ-আপ বক্স -->
 <div id="qrBillPopup">
-  <div class="qr-card" style="min-height: 330px;">
+  <div class="qr-card" style="min-height: 340px;">
     <span class="qr-close" onclick="closeQrPopup()">&times;</span>
     
     <!-- বাম দিক: কাজের বিবরণ ও রেট -->
@@ -727,7 +664,7 @@ document.addEventListener('click', resetIdleTimer);
         <button type="button" onclick="verifyPaymentEffect()" style="background:#2e7d32; color:#fff; border:none; padding:10px; border-radius:6px; font-size:15px; font-weight:bold; cursor:pointer; margin-top:5px;">✔ Confirm Payment</button>
       </div>
 
-      <!-- ডান দিক: যে যার নিজের স্ক্যানার যোগ করার অংশ -->
+      <!-- ডান দিক: স্ক্যানার ও পরিবর্তনের অংশ -->
       <div class="qr-right">
         <h4 style="margin:0 0 8px 0; color:#5e35b1;">Scan & Pay</h4>
         <img id="dynamicQrImg" src="" alt="QR Scanner" style="display:none; width:150px; height:150px; border:1px solid #ddd; padding:5px; border-radius:8px; object-fit:contain;">
@@ -737,7 +674,7 @@ document.addEventListener('click', resetIdleTimer);
         
         <button type="button" onclick="toggleQrSettings()" style="background:#5e35b1; color:#fff; border:none; padding:5px 12px; border-radius:4px; font-size:12px; font-weight:bold; cursor:pointer;">➕ Add / Change Scanner</button>
 
-        <!-- যে যার নিজের নাম, UPI ও QR ছবি দেওয়ার ঘর -->
+        <!-- স্ক্যানার সেটিংস বক্স -->
         <div id="qrSettingsBox" style="display:none; margin-top:8px; background:#f9f9f9; padding:8px; border:1px solid #ddd; border-radius:6px; width:100%; box-sizing:border-box; text-align:left;">
           <input type="text" id="setAccName" placeholder="আপনার নাম লিখুন" style="width:100%; padding:5px; margin-bottom:5px; font-size:12px; box-sizing:border-box;">
           <input type="text" id="setAccUpi" placeholder="আপনার UPI ID (যেমন: name@ybl)" style="width:100%; padding:5px; margin-bottom:5px; font-size:12px; box-sizing:border-box;">
@@ -745,7 +682,10 @@ document.addEventListener('click', resetIdleTimer);
           <label style="font-size:11px; font-weight:bold; color:#444; display:block; margin-bottom:3px;">অথবা QR স্ক্যানার ছবি দিন:</label>
           <input type="file" id="setAccQrFile" accept="image/*" style="width:100%; font-size:11px; margin-bottom:6px;">
           
-          <button type="button" onclick="saveCustomQr()" style="background:#2e7d32; color:#fff; border:none; padding:6px; border-radius:4px; font-size:12px; cursor:pointer; width:100%; font-weight:bold;">Save Scanner</button>
+          <div style="display:flex; gap:5px;">
+            <button type="button" onclick="saveCustomQr()" style="background:#2e7d32; color:#fff; border:none; padding:6px; border-radius:4px; font-size:12px; cursor:pointer; flex:2; font-weight:bold;">Save Scanner</button>
+            <button type="button" onclick="deleteOldScanner()" style="background:#d32f2f; color:#fff; border:none; padding:6px; border-radius:4px; font-size:11px; cursor:pointer; flex:1; font-weight:bold;">🗑️ Delete</button>
+          </div>
         </div>
       </div>
     </div>
@@ -768,6 +708,7 @@ document.addEventListener('click', resetIdleTimer);
     </div>
   </div>
 </div>
+
 <script>
   let leftForWork = false;
   const qrApi = ["https://api.", "qrserver", ".com/v1/create-qr-code/?size=160x160&data="].join("");
@@ -801,14 +742,23 @@ document.addEventListener('click', resetIdleTimer);
     box.style.display = box.style.display === 'none' ? 'block' : 'none';
   }
 
-  // বড় ছবিকে অটোমেটিক ছোট (Compress) করে সেভ করার ফাংশন
+  // পুরনো স্ক্যানার এক ক্লিকে পুরোপুরি মুছে ফেলার ফাংশন
+  function deleteOldScanner() {
+    localStorage.removeItem(getUserKey());
+    document.getElementById('setAccName').value = "";
+    document.getElementById('setAccUpi').value = "";
+    document.getElementById('setAccQrFile').value = "";
+    calcBill();
+    alert("পুরনো স্ক্যানার মুছে ফেলা হয়েছে! এবার নতুন স্ক্যানার যোগ করুন।");
+  }
+
   function compressAndSaveImage(file, newName, newUpi) {
     let reader = new FileReader();
     reader.onload = function(e) {
       let img = new Image();
       img.onload = function() {
         let canvas = document.createElement('canvas');
-        let maxSize = 300; // ছবির সাইজ ছোট রাখা হচ্ছে যাতে ব্রাউজারে সহজে সেভ হয়
+        let maxSize = 280;
         let width = img.width;
         let height = img.height;
 
@@ -822,7 +772,7 @@ document.addEventListener('click', resetIdleTimer);
         let ctx = canvas.getContext('2d');
         ctx.drawImage(img, 0, 0, width, height);
         
-        let smallDataUrl = canvas.toDataURL('image/jpeg', 0.8);
+        let smallDataUrl = canvas.toDataURL('image/jpeg', 0.75);
         try {
           localStorage.removeItem(getUserKey());
           localStorage.setItem(getUserKey(), JSON.stringify({
@@ -832,9 +782,9 @@ document.addEventListener('click', resetIdleTimer);
           }));
           document.getElementById('qrSettingsBox').style.display = 'none';
           calcBill();
-          alert("নতুন স্ক্যানার সফলভাবে পরিবর্তন হয়েছে!");
+          alert("নতুন স্ক্যানার সফলভাবে সেভ হয়েছে!");
         } catch (err) {
-          alert("ব্রাউজারে জায়গা কম! দয়া করে ছবির বদলে শুধু UPI ID লিখে Save করুন।");
+          alert("ব্রাউজার মেমোরি ফুল! আগে লাল রঙের Delete বাটনে ক্লিক করুন, তারপর সেভ করুন।");
         }
       };
       img.src = e.target.result;
@@ -901,39 +851,5 @@ document.addEventListener('click', resetIdleTimer);
       imgEl.style.display = 'block';
       if (acc.customImg) {
         imgEl.src = acc.customImg;
-        upiEl.innerText = acc.upi ? ("UPI: " + acc.upi) : "Personal QR Scanner";
-      } else {
-        upiEl.innerText = "UPI: " + acc.upi;
-        let upiLink = `upi://pay?pa=${acc.upi}&pn=${encodeURIComponent(acc.name)}&cu=INR` + (total > 0 ? `&am=${total}` : "");
-        imgEl.src = qrApi + encodeURIComponent(upiLink);
-      }
-    }
-  }
-
-  function verifyPaymentEffect() {
-    let total = document.getElementById('qTotal').innerText;
-    let work = document.getElementById('qWork').value || "Cyber Cafe Service";
-    
-    document.getElementById('billMainView').style.display = 'none';
-    document.getElementById('billStatusView').style.display = 'flex';
-    document.getElementById('searchingState').style.display = 'block';
-    document.getElementById('successState').style.display = 'none';
-
-    setTimeout(() => {
-      document.getElementById('searchingState').style.display = 'none';
-      document.getElementById('paidAmountShow').innerText = total;
-      document.getElementById('paidWorkShow').innerText = "Service: " + work;
-      document.getElementById('successState').style.display = 'block';
-    }, 5000);
-  }
-
-  window.addEventListener('blur', () => { leftForWork = true; });
-  window.addEventListener('focus', () => {
-    if (leftForWork) {
-      leftForWork = false;
-      openBillBox();
-    }
-  });
-</script>
 </body>
 </html>
