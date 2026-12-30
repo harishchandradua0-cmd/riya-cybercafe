@@ -919,53 +919,7 @@ document.addEventListener('click', resetIdleTimer);
     }
   });
 </script>
-    <!-- লগইন করার পর ৬.৫ সেকেন্ডের ফুল-স্ক্রিন ভয়েস ওয়েলকাম স্ক্রিন -->
-<div id="welcome-splash" class="hidden" style="position: fixed; top: 0; left: 0; width: 100%; height: 100vh; background: linear-gradient(135deg, #0f172a, #1e3a8a, #0284c7); display: flex; flex-direction: column; justify-content: center; align-items: center; z-index: 99999; color: white; text-align: center; padding: 20px; font-family: Arial, sans-serif;">
-    <div style="background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.25); padding: 40px 50px; border-radius: 20px; backdrop-filter: blur(10px); box-shadow: 0 20px 50px rgba(0,0,0,0.4); max-width: 550px; width: 95%;">
-        <div id="splash-badge" style="display: inline-block; background: #facc15; color: #0f172a; font-weight: bold; font-size: 13px; padding: 5px 16px; border-radius: 20px; margin-bottom: 15px;">🔊 WELCOME TO PORTAL</div>
-        <h2 style="font-size: 22px; color: #7dd3fc; margin-bottom: 8px; letter-spacing: 1px;">RIYA MOBILE & CYBERCAFE</h2>
-        <h1 id="splash-user-name" style="font-size: 32px; color: #ffffff; margin-bottom: 12px;">স্বাগতম!</h1>
-        <p id="splash-sub-msg" style="font-size: 16px; color: #e2e8f0; line-height: 1.6; margin-bottom: 22px;">রিয়া মোবাইল অ্যান্ড সাইবার ক্যাফে-তে আপনাকে স্বাগতম।</p>
-        
-        <div style="width: 100%; height: 6px; background: rgba(255,255,255,0.2); border-radius: 10px; overflow: hidden;">
-            <div id="splash-bar" style="width: 0%; height: 100%; background: #38bdf8; transition: width 6s linear;"></div>
-        </div>
-        <div style="font-size: 12px; color: #cbd5e1; margin-top: 8px;">ড্যাশবোর্ড লোড হচ্ছে, অনুগ্রহ করে অপেক্ষা করুন...</div>
-    </div>
-</div>
-
-<script>
-  // আপনার আসল নাম ও অ্যাকাউন্ট আইডি ('riya_user' থেকে সরাসরি নেওয়া)
-    function getLoggedInUserObj() {
-        try {
-            return JSON.parse(localStorage.getItem('riya_user'));
-        } catch (e) {
-            return null;
-        }
-    }
-
-    function getRealUserName() {
-        var u = getLoggedInUserObj();
-        if (u && u.name) return u.name;
-        var showEl = document.getElementById('show-name');
-        if (showEl) return showEl.innerText.replace('👤', '').trim();
-        return "User";
-    }
-
-    function triggerWelcomeScreen() {
-        var userName = getRealUserName();
-
-        var today = new Date();
-        var isJan1_2027 = (today.getDate() === 1 && today.getMonth() === 0 && today.getFullYear() === 2027);
-
-        var splash = document.getElementById('welcome-splash');
-        var badge = document.getElementById('splash-badge');
-        var nameEl = document.getElementById('splash-user-name');
-        var subEl = document.getElementById('splash-sub-msg');
-        var bar = document.getElementById('splash-bar');
-
-        var voiceText = "";
-       var voiceText = "";
+var voiceText = "";
         if (isJan1_2027) {
             badge.innerText = "🎉 HAPPY NEW YEAR 2027 🎉";
             nameEl.innerText = "স্বাগতম, " + userName + "!";
@@ -994,73 +948,6 @@ document.addEventListener('click', resetIdleTimer);
             speech.rate = 0.92;
             window.speechSynthesis.speak(speech);
         }
-        setTimeout(function() {
-            splash.style.display = "none";
-        }, 6500);
-    }
-
-    // প্রতিটি অ্যাকাউন্টের আলাদা ব্যালেন্স ('riya_user' অনুযায়ী)
-    function getUserBalKey() {
-        var u = getLoggedInUserObj();
-        var id = (u && (u.mob || u.email || u.name)) ? (u.mob || u.email || u.name).trim().toLowerCase() : "guest";
-        return 'riya_only_bal_' + id;
-    }
-
-    function getCurrentUserBal() {
-        return parseFloat(localStorage.getItem(getUserBalKey())) || 0;
-    }
-
-    function refreshUserBalUI() {
-        if (document.getElementById('only-bal-val')) {
-            document.getElementById('only-bal-val').innerText = getCurrentUserBal();
-        }
-    }
-
-    refreshUserBalUI();
-
-    function addOnlyBalance() {
-        var amt = parseFloat(document.getElementById('add-bal-input').value);
-        if (isNaN(amt) || amt <= 0) { alert("সঠিক টাকার পরিমাণ লিখুন!"); return; }
-        localStorage.setItem(getUserBalKey(), getCurrentUserBal() + amt);
-        refreshUserBalUI();
-        document.getElementById('add-bal-input').value = "";
-    }
-
-    function editOnlyBalance() {
-        var cur = getCurrentUserBal();
-        var newBal = prompt("নতুন মোট ব্যালেন্স (₹) কত রাখতে চান তা লিখুন:", cur);
-        if (newBal !== null && newBal.trim() !== "") {
-            var parsed = parseFloat(newBal);
-            if (!isNaN(parsed) && parsed >= 0) {
-                localStorage.setItem(getUserBalKey(), parsed);
-                refreshUserBalUI();
-            } else { alert("সঠিক সংখ্যা লিখুন!"); }
-        }
-    }
-
-    document.addEventListener('click', function(e) {
-        if (e.target && e.target.innerText && e.target.innerText.trim() === 'Sign In') {
-            setTimeout(function() {
-                var authScreen = document.getElementById('auth-screen');
-                if (authScreen && authScreen.classList.contains('hidden')) {
-                    refreshUserBalUI();
-                    triggerWelcomeScreen();
-                }
-            }, 250);
-        }
-        if (e.target && e.target.innerText && e.target.innerText.includes('Confirm Payment')) {
-            var modal = e.target.closest('div');
-            var totalMatch = modal ? modal.innerText.match(/Total:\s*₹\s*(\d+(\.\d+)?)/) : null;
-            var usedAmt = totalMatch ? parseFloat(totalMatch[1]) : 0;
-            var cur = getCurrentUserBal();
-            if (usedAmt > 0) {
-                if (cur >= usedAmt) {
-                    localStorage.setItem(getUserBalKey(), cur - usedAmt);
-                    refreshUserBalUI();
-                } else { alert("⚠️ আপনার Available Balance-এ পর্যাপ্ত টাকা নেই!"); }
-            }
-        }
-    });
 </script>
 </body>
 </html>
