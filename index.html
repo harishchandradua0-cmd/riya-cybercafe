@@ -919,17 +919,90 @@ document.addEventListener('click', resetIdleTimer);
     }
   });
 </script>
-var voiceText = "";
-        if (isJan1_2027) {
-            badge.innerText = "🎉 HAPPY NEW YEAR 2027 🎉";
-            nameEl.innerText = "স্বাগতম, " + userName + "!";
-            subEl.innerText = "RIYA MOBILE & CYBERCAFE-তে আপনাকে জানাই নতুন বছর ২০২৭-এর অনেক অনেক শুভেচ্ছা ও স্বাগতম!";
-            voiceText = "হ্যাপি নিউ ইয়ার ২০২৭! স্বাগতম " + userName + ", রিয়া মোবাইল অ্যান্ড সাইবার ক্যাফে-তে আপনাকে জানাই নতুন বছরের অনেক অনেক শুভেচ্ছা ও স্বাগতম।";
-        } else {
-            badge.innerText = "🔊 WELCOME TO PORTAL";
-            nameEl.innerText = "স্বাগতম, " + userName + "!";
-            subEl.innerText = "RIYA MOBILE & CYBERCAFE-তে আপনাকে স্বাগতম।";
-            voiceText = "স্বাগতম " + userName + ", রিয়া মোবাইল অ্যান্ড সাইবার ক্যাফে-তে আপনাকে স্বাগতম।";
+<!-- ফুল-স্ক্রিন উড়ন্ত ইমোজি ও প্রিমিয়াম ওয়েলকাম স্ক্রিন (কোনো ভয়েস ছাড়া) -->
+<style>
+@keyframes floatEmoji {
+    0% { transform: translateY(100vh) rotate(0deg) scale(0.8); opacity: 1; }
+    100% { transform: translateY(-15vh) rotate(360deg) scale(1.3); opacity: 0; }
+}
+@keyframes popCard {
+    0% { transform: scale(0.75); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+}
+.fly-emoji {
+    position: absolute;
+    bottom: -50px;
+    font-size: 32px;
+    user-select: none;
+    pointer-events: none;
+    animation: floatEmoji 4.5s ease-in infinite;
+}
+</style>
+
+<div id="welcome-splash" class="hidden" style="position: fixed; top: 0; left: 0; width: 100%; height: 100vh; background: radial-gradient(circle at top right, #1e3a8a, #0f172a 75%); display: flex; justify-content: center; align-items: center; z-index: 99999; color: white; text-align: center; padding: 20px; font-family: 'Segoe UI', Arial, sans-serif; overflow: hidden;">
+    <div id="emoji-rain-box" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; overflow: hidden;"></div>
+
+    <div style="position: relative; z-index: 10; background: rgba(255, 255, 255, 0.09); border: 1.5px solid rgba(56, 189, 248, 0.5); padding: 36px 40px; border-radius: 24px; backdrop-filter: blur(14px); box-shadow: 0 25px 60px rgba(0,0,0,0.65); max-width: 620px; width: 95%; animation: popCard 0.6s ease-out;">
+        <div style="font-size: 40px; margin-bottom: 8px;">🎊🚀✨</div>
+        <div style="display: inline-block; background: linear-gradient(90deg, #facc15, #f59e0b); color: #0f172a; font-weight: bold; font-size: 13px; padding: 6px 20px; border-radius: 30px; margin-bottom: 14px; box-shadow: 0 4px 15px rgba(250, 204, 21, 0.4);">
+            ✨ NEW YEAR 2027 SPECIAL UPDATE ✨
+        </div>
+        <h2 style="font-size: 21px; color: #38bdf8; margin-bottom: 6px; letter-spacing: 1.2px; text-transform: uppercase;">
+            💎 RIYA MOBILE & CYBERCAFE 💎
+        </h2>
+        <h1 id="splash-user-name" style="font-size: 30px; color: #ffffff; margin-bottom: 16px; font-weight: bold;">
+            🙏 স্বাগতম! 🙏
+        </h1>
+        <div style="background: rgba(15, 23, 42, 0.72); border-left: 4px solid #facc15; border-right: 4px solid #38bdf8; padding: 18px 22px; border-radius: 12px; margin-bottom: 20px; text-align: center;">
+            <p style="font-size: 16.5px; color: #f8fafc; line-height: 1.75; font-weight: 500; margin: 0;">
+                🌟 <b>RIYA MOBILE & CYBERCAFE</b>-তে আপনাকে স্বাগতম! 🎉🙏<br>
+                🗓️✨ <span style="color: #facc15; font-weight: bold;">1st জানুয়ারি 2027</span> থেকে থাকছে আরও নতুন ও খুব সুন্দর সফটওয়্যার 🚀💻 — যেখানে সব সরকারি ও অনলাইন পরিষেবা 🏛️🌐 পাবেন এক ক্লিকে আরও দ্রুত ⚡ এবং সহজে! ✅💫
+            </p>
+            <div id="splash-footer-name" style="margin-top: 12px; padding-top: 10px; border-top: 1px dashed rgba(250, 204, 21, 0.45); font-size: 17px; font-weight: bold; color: #38bdf8;">
+                ✨ শুভেচ্ছায়: User ✨
+            </div>
+        </div>
+        <div style="width: 100%; height: 7px; background: rgba(255,255,255,0.18); border-radius: 10px; overflow: hidden;">
+            <div id="splash-bar" style="width: 0%; height: 100%; background: linear-gradient(90deg, #facc15, #38bdf8, #4ade80); transition: width 6s linear;"></div>
+        </div>
+        <div style="font-size: 12.5px; color: #cbd5e1; margin-top: 9px;">⏳ ড্যাশবোর্ড প্রস্তুত হচ্ছে, অনুগ্রহ করে অপেক্ষা করুন...</div>
+    </div>
+</div>
+
+<script>
+    function getLoggedInUserObj() {
+        try { return JSON.parse(localStorage.getItem('riya_user')); } catch (e) { return null; }
+    }
+
+    function getRealUserName() {
+        var u = getLoggedInUserObj();
+        if (u && u.name) return u.name;
+        var showEl = document.getElementById('show-name');
+        if (showEl) return showEl.innerText.replace('👤', '').trim();
+        return "User";
+    }
+
+    function triggerWelcomeScreen() {
+        var userName = getRealUserName();
+        var splash = document.getElementById('welcome-splash');
+        var nameEl = document.getElementById('splash-user-name');
+        var footerNameEl = document.getElementById('splash-footer-name');
+        var bar = document.getElementById('splash-bar');
+        var rainBox = document.getElementById('emoji-rain-box');
+
+        nameEl.innerText = "🙏 স্বাগতম, " + userName + "! 🙏";
+        if (footerNameEl) footerNameEl.innerText = "✨ শুভেচ্ছায়: " + userName + " ✨";
+
+        rainBox.innerHTML = "";
+        var emojis = ["🎉", "🎊", "✨", "🚀", "💎", "🌟", "💫", "🎈", "🔥", "🏆"];
+        for (var i = 0; i < 24; i++) {
+            var span = document.createElement("span");
+            span.className = "fly-emoji";
+            span.innerText = emojis[i % emojis.length];
+            span.style.left = Math.floor(Math.random() * 95) + "%";
+            span.style.animationDelay = (Math.random() * 2.5) + "s";
+            span.style.fontSize = (24 + Math.floor(Math.random() * 22)) + "px";
+            rainBox.appendChild(span);
         }
 
         splash.classList.remove('hidden');
@@ -937,17 +1010,74 @@ var voiceText = "";
         bar.style.width = "0%";
         setTimeout(function() { bar.style.width = "100%"; }, 100);
 
-        if ('speechSynthesis' in window) {
-            window.speechSynthesis.cancel();
-            var speech = new SpeechSynthesisUtterance(voiceText);
-            speech.lang = "bn-IN";
-            var voices = window.speechSynthesis.getVoices();
-            var bnVoice = voices.find(function(v) { return v.lang.indexOf('bn') !== -1; });
-            if (bnVoice) speech.voice = bnVoice;
-            speech.volume = 1;
-            speech.rate = 0.92;
-            window.speechSynthesis.speak(speech);
+        setTimeout(function() {
+            splash.classList.add('hidden');
+            splash.style.display = "none";
+            rainBox.innerHTML = "";
+        }, 6500);
+    }
+
+    function getUserBalKey() {
+        var u = getLoggedInUserObj();
+        var id = (u && (u.mob || u.email || u.name)) ? (u.mob || u.email || u.name).trim().toLowerCase() : "guest";
+        return 'riya_only_bal_' + id;
+    }
+
+    function getCurrentUserBal() {
+        return parseFloat(localStorage.getItem(getUserBalKey())) || 0;
+    }
+
+    function refreshUserBalUI() {
+        if (document.getElementById('only-bal-val')) {
+            document.getElementById('only-bal-val').innerText = getCurrentUserBal();
         }
+    }
+
+    refreshUserBalUI();
+
+    function addOnlyBalance() {
+        var amt = parseFloat(document.getElementById('add-bal-input').value);
+        if (isNaN(amt) || amt <= 0) { alert("সঠিক টাকার পরিমাণ লিখুন!"); return; }
+        localStorage.setItem(getUserBalKey(), getCurrentUserBal() + amt);
+        refreshUserBalUI();
+        document.getElementById('add-bal-input').value = "";
+    }
+
+    function editOnlyBalance() {
+        var cur = getCurrentUserBal();
+        var newBal = prompt("নতুন মোট ব্যালেন্স (₹) কত রাখতে চান তা লিখুন:", cur);
+        if (newBal !== null && newBal.trim() !== "") {
+            var parsed = parseFloat(newBal);
+            if (!isNaN(parsed) && parsed >= 0) {
+                localStorage.setItem(getUserBalKey(), parsed);
+                refreshUserBalUI();
+            } else { alert("সঠিক সংখ্যা লিখুন!"); }
+        }
+    }
+
+    document.addEventListener('click', function(e) {
+        if (e.target && e.target.innerText && e.target.innerText.trim() === 'Sign In') {
+            setTimeout(function() {
+                var authScreen = document.getElementById('auth-screen');
+                if (authScreen && authScreen.classList.contains('hidden')) {
+                    refreshUserBalUI();
+                    triggerWelcomeScreen();
+                }
+            }, 250);
+        }
+        if (e.target && e.target.innerText && e.target.innerText.includes('Confirm Payment')) {
+            var modal = e.target.closest('div');
+            var totalMatch = modal ? modal.innerText.match(/Total:\s*₹\s*(\d+(\.\d+)?)/) : null;
+            var usedAmt = totalMatch ? parseFloat(totalMatch[1]) : 0;
+            var cur = getCurrentUserBal();
+            if (usedAmt > 0) {
+                if (cur >= usedAmt) {
+                    localStorage.setItem(getUserBalKey(), cur - usedAmt);
+                    refreshUserBalUI();
+                } else { alert("⚠️ আপনার Available Balance-এ পর্যাপ্ত টাকা নেই!"); }
+            }
+        }
+    });
 </script>
 </body>
 </html>
