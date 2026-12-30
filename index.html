@@ -851,5 +851,39 @@ document.addEventListener('click', resetIdleTimer);
       imgEl.style.display = 'block';
       if (acc.customImg) {
         imgEl.src = acc.customImg;
+          upiEl.innerText = acc.upi ? ("UPI: " + acc.upi) : "Personal QR Scanner";
+      } else {
+        upiEl.innerText = "UPI: " + acc.upi;
+        let upiLink = `upi://pay?pa=${acc.upi}&pn=${encodeURIComponent(acc.name)}&cu=INR` + (total > 0 ? `&am=${total}` : "");
+        imgEl.src = qrApi + encodeURIComponent(upiLink);
+      }
+    }
+  }
+
+  function verifyPaymentEffect() {
+    let total = document.getElementById('qTotal').innerText;
+    let work = document.getElementById('qWork').value || "Cyber Cafe Service";
+    
+    document.getElementById('billMainView').style.display = 'none';
+    document.getElementById('billStatusView').style.display = 'flex';
+    document.getElementById('searchingState').style.display = 'block';
+    document.getElementById('successState').style.display = 'none';
+
+    setTimeout(() => {
+      document.getElementById('searchingState').style.display = 'none';
+      document.getElementById('paidAmountShow').innerText = total;
+      document.getElementById('paidWorkShow').innerText = "Service: " + work;
+      document.getElementById('successState').style.display = 'block';
+    }, 5000);
+  }
+
+  window.addEventListener('blur', () => { leftForWork = true; });
+  window.addEventListener('focus', () => {
+    if (leftForWork) {
+      leftForWork = false;
+      openBillBox();
+    }
+  });
+</script>
 </body>
 </html>
