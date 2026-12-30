@@ -935,9 +935,49 @@ document.addEventListener('click', resetIdleTimer);
 </div>
 
 <script>
-    function triggerWelcomeScreen() {
-        var userData = JSON.parse(localStorage.getItem('riya_user_data'));
-        var userName = (userData && userData.name) ? userData.name : "User";
+   // Sign Up করার সময় দেওয়া আসল নামটি খুঁজে বের করার ফাংশন
+    function getRealUserName() {
+        var activeId = sessionStorage.getItem('riya_active_login_id') || "";
+        var foundName = "";
+
+        for (var i = 0; i < localStorage.length; i++) {
+            var key = localStorage.key(i);
+            try {
+                var val = JSON.parse(localStorage.getItem(key));
+                if (val && typeof val === 'object') {
+                    if (Array.isArray(val)) {
+                        for (var j = 0; j < val.length; j++) {
+                            if (val[j] && val[j].name) {
+                                var m = (val[j].mobile || val[j].phone || "").toLowerCase();
+                                var e = (val[j].email || "").toLowerCase();
+                                if (activeId && (m === activeId || e === activeId)) {
+                                    return val[j].name;
+                                }
+                                foundName = val[j].name;
+                            }
+                        }
+                    } else if (val.name && val.name !== "User") {
+                        var m2 = (val.mobile || val.phone || "").toLowerCase();
+                        var e2 = (val.email || "").toLowerCase();
+                        if (activeId && (m2 === activeId || e2 === activeId)) {
+                            return val.name;
+                        }
+                        foundName = val.name;
+                    }
+                }
+            } catch (err) {}
+        }
+
+        var profEl = document.getElementById('prof-name') || document.getElementById('disp-name') || document.getElementById('header-user-name');
+        if (profEl && profEl.innerText.trim() !== "" && profEl.innerText.trim() !== "User") {
+            return profEl.innerText.trim();
+        }
+
+        return foundName || "User";
+    }
+
+    window.showRiyaWelcome = function() {
+        var userName = getRealUserName();
 
         var today = new Date();
         var isJan1_2027 = (today.getDate() === 1 && today.getMonth() === 0 && today.getFullYear() === 2027);
@@ -953,31 +993,35 @@ document.addEventListener('click', resetIdleTimer);
             badge.innerText = "🎉 HAPPY NEW YEAR 2027 🎉";
             nameEl.innerText = "স্বাগতম, " + userName + "!";
             subEl.innerText = "RIYA MOBILE & CYBERCAFE-তে আপনাকে জানাই নতুন বছর ২০২৭-এর অনেক অনেক শুভেচ্ছা ও স্বাগতম!";
-            voiceText = "Happy New Year 2027! Swagatam " + userName + ", Riya Mobile and Cybercafe te apnake janai natun bochorer shubhechha o swagatam.";
+            voiceText = "Happy New Year 2027! Welcome " + userName + ", to Riya Mobile and Cybercafe.";
         } else {
             badge.innerText = "🔊 WELCOME TO PORTAL";
             nameEl.innerText = "স্বাগতম, " + userName + "!";
             subEl.innerText = "RIYA MOBILE & CYBERCAFE-তে আপনাকে স্বাগতম।";
-            voiceText = "Swagatam " + userName + ", Riya Mobile and Cybercafe te apnake swagatam.";
+            voiceText = "Welcome " + userName + ", to Riya Mobile and Cybercafe.";
         }
 
-        splash.classList.remove('hidden');
+        splash.style.display = "flex";
         bar.style.width = "0%";
         setTimeout(function() { bar.style.width = "100%"; }, 100);
 
         if ('speechSynthesis' in window) {
-            var speech = new SpeechSynthesisUtterance(voiceText);
-            speech.lang = "bn-IN";
-            speech.rate = 0.95;
             window.speechSynthesis.cancel();
+            var speech = new SpeechSynthesisUtterance(voiceText);
+            var voices = window.speechSynthesis.getVoices();
+            var chosenVoice = voices.find(function(v) { return v.lang.indexOf('bn') !== -1; }) ||
+                              voices.find(function(v) { return v.lang.indexOf('en-IN') !== -1; }) ||
+                              voices[0];
+            if (chosenVoice) speech.voice = chosenVoice;
+            speech.volume = 1;
+            speech.rate = 0.92;
             window.speechSynthesis.speak(speech);
         }
 
         setTimeout(function() {
-            splash.classList.add('hidden');
+            splash.style.display = "none";
         }, 6500);
-    }
-
+    };
     document.addEventListener('click', function(e) {
         if (e.target && e.target.innerText && e.target.innerText.trim() === 'Sign In') {
             setTimeout(function() {
