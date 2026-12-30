@@ -988,56 +988,73 @@ document.addEventListener('click', resetIdleTimer);
             }, 200);
         }
     });
-    // ১. ব্যালেন্স যোগ, এডিট এবং সেভ করার কোড
-var currentOnlyBal = parseFloat(localStorage.getItem('riya_only_bal')) || 0;
-if (document.getElementById('only-bal-val')) {
-    document.getElementById('only-bal-val').innerText = currentOnlyBal;
+// প্রতিটি ইউজারের জন্য আলাদা ব্যালেন্স কী (Key) তৈরি করা
+function getUserBalKey() {
+    var userData = JSON.parse(localStorage.getItem('riya_user_data'));
+    var userId = (userData && userData.mobile) ? userData.mobile : ((userData && userData.email) ? userData.email : "default");
+    return 'riya_only_bal_' + userId;
 }
 
+function getCurrentUserBal() {
+    return parseFloat(localStorage.getItem(getUserBalKey())) || 0;
+}
+
+function refreshUserBalUI() {
+    if (document.getElementById('only-bal-val')) {
+        document.getElementById('only-bal-val').innerText = getCurrentUserBal();
+    }
+}
+
+refreshUserBalUI();
+
+// ব্যালেন্স যোগ করা (শুধুমাত্র বর্তমান লগইন করা অ্যাকাউন্টে)
 function addOnlyBalance() {
     var amt = parseFloat(document.getElementById('add-bal-input').value);
     if (isNaN(amt) || amt <= 0) {
         alert("সঠিক টাকার পরিমাণ লিখুন!");
         return;
     }
-    currentOnlyBal += amt;
-    localStorage.setItem('riya_only_bal', currentOnlyBal);
-    document.getElementById('only-bal-val').innerText = currentOnlyBal;
+    var newBal = getCurrentUserBal() + amt;
+    localStorage.setItem(getUserBalKey(), newBal);
+    refreshUserBalUI();
     document.getElementById('add-bal-input').value = "";
 }
 
+// ব্যালেন্স এডিট করা (শুধুমাত্র বর্তমান লগইন করা অ্যাকাউন্টে)
 function editOnlyBalance() {
-    var newBal = prompt("নতুন মোট ব্যালেন্স (₹) কত রাখতে চান তা লিখুন:", currentOnlyBal);
+    var cur = getCurrentUserBal();
+    var newBal = prompt("নতুন মোট ব্যালেন্স (₹) কত রাখতে চান তা লিখুন:", cur);
     if (newBal !== null && newBal.trim() !== "") {
         var parsed = parseFloat(newBal);
         if (!isNaN(parsed) && parsed >= 0) {
-            currentOnlyBal = parsed;
-            localStorage.setItem('riya_only_bal', currentOnlyBal);
-            document.getElementById('only-bal-val').innerText = currentOnlyBal;
+            localStorage.setItem(getUserBalKey(), parsed);
+            refreshUserBalUI();
         } else {
             alert("সঠিক সংখ্যা লিখুন!");
         }
     }
 }
 
-// ২. "Confirm Payment" বাটনে ক্লিক করলেই Total টাকা অটোমেটিক বিয়োগ হয়ে যাবে
+// Confirm Payment-এ ক্লিক করলে শুধুমাত্র বর্তমান অ্যাকাউন্ট থেকে টাকা বিয়োগ হবে
 document.addEventListener('click', function(e) {
     if (e.target && e.target.innerText && e.target.innerText.includes('Confirm Payment')) {
         var modal = e.target.closest('div');
         var totalMatch = modal ? modal.innerText.match(/Total:\s*₹\s*(\d+(\.\d+)?)/) : null;
         var usedAmt = totalMatch ? parseFloat(totalMatch[1]) : 0;
+        var cur = getCurrentUserBal();
 
         if (usedAmt > 0) {
-            if (currentOnlyBal >= usedAmt) {
-                currentOnlyBal -= usedAmt;
-                localStorage.setItem('riya_only_bal', currentOnlyBal);
-                if (document.getElementById('only-bal-val')) {
-                    document.getElementById('only-bal-val').innerText = currentOnlyBal;
-                }
+            if (cur >= usedAmt) {
+                localStorage.setItem(getUserBalKey(), cur - usedAmt);
+                refreshUserBalUI();
             } else {
                 alert("⚠️ আপনার Available Balance-এ পর্যাপ্ত টাকা নেই!");
             }
         }
+    }
+    // লগইন করার সাথে সাথে ওই ইউজারের নিজস্ব ব্যালেন্স লোড হবে
+    if (e.target && e.target.innerText && e.target.innerText.trim() === 'Sign In') {
+        setTimeout(refreshUserBalUI, 300);
     }
 });
 </script>
