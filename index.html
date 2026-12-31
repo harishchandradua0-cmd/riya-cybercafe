@@ -1717,6 +1717,33 @@ loadOwnerSign();
             targetCard.parentNode.appendChild(card);
         }
     }
+   // 'দরকারি টুলস ও হেল্পার' গ্রিডের ঠিক ভেতরে 'কাস্টমার ফটো ব্যাংক' কার্ড বসানো
+(function() {
+    function addPhotoBankCard() {
+        if (document.getElementById('card-photo-bank')) return;
+        var allEls = document.querySelectorAll('div, a');
+        var targetCard = null;
+        for (var i = 0; i < allEls.length; i++) {
+            // সরাসরি 'পাসপোর্ট ফটো শিট মেকার' লেখার আসল কার্ডটি ধরা
+            if (allEls[i].children.length <= 3 && allEls[i].innerText && allEls[i].innerText.includes('পাসপোর্ট ফটো শিট মেকার')) {
+                targetCard = allEls[i];
+                break;
+            }
+        }
+        if (targetCard && targetCard.parentNode) {
+            var card = document.createElement('div');
+            card.id = 'card-photo-bank';
+            card.className = targetCard.className; // পাশের কার্ডের হুবহু ডিজাইন ও সাইজ নেওয়া
+            card.style.cssText = 'background: linear-gradient(135deg, #0284c7, #0369a1); color: white; padding: 14px; border-radius: 12px; cursor: pointer; display: flex; align-items: flex-start; gap: 10px; box-shadow: 0 4px 10px rgba(0,0,0,0.1);';
+            card.innerHTML = '<div style="font-size: 22px;">📸</div><div><div style="font-weight: bold; font-size: 14px;">কাস্টমার ফটো ব্যাংক</div><div style="font-size: 11px; opacity: 0.9;">নাম ও তারিখ দিয়ে ছবি সেভ রাখুন</div></div>';
+            card.onclick = function() {
+                if (typeof openPassportPhotoModal === 'function') {
+                    openPassportPhotoModal();
+                }
+            };
+            targetCard.parentNode.appendChild(card);
+        }
+    }
     setInterval(addPhotoBankCard, 800);
 })();
 </script>
