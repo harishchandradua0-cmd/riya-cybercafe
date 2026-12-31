@@ -1140,6 +1140,80 @@ document.addEventListener('click', resetIdleTimer);
     window.addEventListener('load', addDeleteAccButton);
     setTimeout(addDeleteAccButton, 800);
 })();
+    // প্রতিটি অ্যাকাউন্টের ('riya_user') জন্য আলাদা সিগনেচার কী তৈরি করা
+function getUserSignKey() {
+    var u = null;
+    try { u = JSON.parse(localStorage.getItem('riya_user')); } catch (e) {}
+    var id = (u && (u.mob || u.email || u.name)) ? (u.mob || u.email || u.name).trim().toLowerCase() : "guest";
+    return 'riya_owner_signature_' + id;
+}
+
+// কাস্টমারের নাম, মোবাইল, ঠিকানা রসিদে বসানো এবং যার যার অ্যাকাউন্টের আলাদা সিগনেচার লোড করা
+document.addEventListener('click', function(e) {
+    if (e.target && e.target.innerText && e.target.innerText.includes('Confirm Payment')) {
+        var cName = document.getElementById('cust-name-input');
+        var cMob = document.getElementById('cust-mob-input');
+        var cAddr = document.getElementById('cust-addr-input');
+
+        if (document.getElementById('recCustName')) {
+            document.getElementById('recCustName').innerText = (cName && cName.value.trim() !== "") ? cName.value.trim() : "Walk-in Customer";
+        }
+        if (document.getElementById('recCustMob')) {
+            document.getElementById('recCustMob').innerText = (cMob && cMob.value.trim() !== "") ? cMob.value.trim() : "N/A";
+        }
+        if (document.getElementById('recCustAddr')) {
+            document.getElementById('recCustAddr').innerText = (cAddr && cAddr.value.trim() !== "") ? cAddr.value.trim() : "N/A";
+        }
+
+        if (cName) cName.value = "";
+        if (cMob) cMob.value = "";
+        if (cAddr) cAddr.value = "";
+        loadOwnerSign();
+    }
+    if (e.target && e.target.innerText && e.target.innerText.trim() === 'Sign In') {
+        setTimeout(loadOwnerSign, 300);
+    }
+});
+
+function loadOwnerSign() {
+    var savedSign = localStorage.getItem(getUserSignKey());
+    var img = document.getElementById('rec-sign-img');
+    var line = document.getElementById('rec-sign-line');
+    var remBtn = document.getElementById('btn-remove-sign');
+    
+    if (savedSign && img) {
+        img.src = savedSign;
+        img.style.display = 'block';
+        if (line) line.style.display = 'block';
+        if (remBtn) remBtn.style.display = 'inline-block';
+    } else if (img) {
+        img.src = "";
+        img.style.display = 'none';
+        if (line) line.style.display = 'none';
+        if (remBtn) remBtn.style.display = 'none';
+    }
+}
+
+function saveOwnerSign(input) {
+    if (input.files && input.files[0]) {
+        var reader = new FileReader();
+        reader.onload = function(e) {
+            localStorage.setItem(getUserSignKey(), e.target.result);
+            loadOwnerSign();
+            input.value = "";
+            alert("✅ আপনার নিজস্ব অ্যাকাউন্টের সিগনেচার সেভ হয়ে গেছে!");
+        };
+        reader.readAsDataURL(input.files[0]);
+    }
+}
+
+function removeOwnerSign() {
+    if (confirm("আপনি কি আপনার অ্যাকাউন্টের রসিদ থেকে সিগনেচারটি মুছে ফেলতে চান?")) {
+        localStorage.removeItem(getUserSignKey());
+        loadOwnerSign();
+    }
+}
+loadOwnerSign();
 </script>
 </body>
 </html>
