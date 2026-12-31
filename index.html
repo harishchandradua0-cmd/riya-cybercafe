@@ -676,7 +676,7 @@ document.addEventListener('click', resetIdleTimer);
 
 <!-- পেমেন্ট, স্ক্যানার ও কাস্টমার রসিদ পপ-আপ বক্স -->
 <div id="qrBillPopup">
-    <div class="qr-card" style="min-height: 340px;">
+    <div class="qr-card" style="min-height: 360px;">
         <span class="qr-close no-print" onclick="closeQrPopup()">&times;</span>
 
         <!-- ধাপ ১: কাজের বিবরণ, রেট ও স্ক্যানার -->
@@ -700,33 +700,42 @@ document.addEventListener('click', resetIdleTimer);
                 </div>
 
                 <label><b>কী কাজ করছেন:</b></label>
-                <input type="text" id="workNameInput" placeholder="যেমন: PAN Card / Xerox / Recharge">
+                <input type="text" id="qWork" placeholder="যেমন: PAN Card / Xerox / Recharge">
 
                 <div style="display:flex; gap:8px; margin-top:6px;">
                     <div style="flex:1;">
                         <label><b>Govt. Fee (₹):</b></label>
-                        <input type="number" id="govtFeeInput" value="0" oninput="calcTotalBill()">
+                        <input type="number" id="qGovt" placeholder="0" oninput="calcBill()">
                     </div>
                     <div style="flex:1;">
                         <label><b>Service Charge (₹):</b></label>
-                        <input type="number" id="serviceChargeInput" value="0" oninput="calcTotalBill()">
+                        <input type="number" id="qServ" placeholder="0" oninput="calcBill()">
                     </div>
                 </div>
 
                 <div style="margin:10px 0; font-size:16px; font-weight:bold; color:#0f172a;">
-                    Total: ₹ <span id="totalBillDisplay">0</span>
+                    Total: ₹ <span id="qTotal">0</span>
                 </div>
 
                 <button type="button" onclick="confirmCustomerPayment()" style="width:100%; background:#16a34a; color:#fff; border:none; padding:10px; border-radius:8px; font-size:14px; font-weight:bold; cursor:pointer;">✔ Confirm Payment</button>
             </div>
 
             <div class="qr-right" style="flex:0.8; min-width:190px; text-align:center; border-left:1px dashed #cbd5e1; padding-left:15px;">
-                <p style="font-size:12px; font-weight:bold; color:#475569; margin:0 0 6px 0;">SCAN & PAY (UPI)</p>
-                <img id="dynamicQrImg" src="" alt="QR Code" style="width:155px; height:155px; border:1px solid #e2e8f0; border-radius:8px; padding:4px; background:#fff;">
-                <input type="file" id="customQrUpload" accept="image/*" style="display:none;" onchange="uploadCustomScanner(this)">
+                <p style="font-size:12px; font-weight:bold; color:#475569; margin:0 0 4px 0;">SCAN & PAY (UPI)</p>
+                <div id="qrOwnerName" style="font-size:12px; font-weight:bold; color:#0f172a;">RIYA MOBILE & CYBERCAFE</div>
+                <div id="qrOwnerUpi" style="font-size:10.5px; color:#64748b; margin-bottom:6px;"></div>
+                <img id="dynamicQrImg" src="" alt="QR Code" style="width:150px; height:150px; border:1px solid #e2e8f0; border-radius:8px; padding:4px; background:#fff;">
+                
                 <div style="margin-top:8px; display:flex; gap:5px; justify-content:center;">
-                    <button type="button" onclick="saveCustomQr()" style="background:#2e7d32; color:#fff; border:none; padding:5px 8px; border-radius:5px; font-size:11px; cursor:pointer;">Upload QR</button>
-                    <button type="button" onclick="deleteOldScanner()" style="background:#d32f2f; color:#fff; border:none; padding:5px 8px; border-radius:5px; font-size:11px; cursor:pointer;">Reset QR</button>
+                    <button type="button" onclick="document.getElementById('qrSettingsBox').style.display='block'" style="background:#0284c7; color:#fff; border:none; padding:5px 8px; border-radius:5px; font-size:11px; cursor:pointer;">⚙️ Edit QR</button>
+                    <button type="button" onclick="deleteOldScanner()" style="background:#d32f2f; color:#fff; border:none; padding:5px 8px; border-radius:5px; font-size:11px; cursor:pointer;">Reset</button>
+                </div>
+
+                <div id="qrSettingsBox" style="display:none; margin-top:8px; padding:8px; background:#f1f5f9; border-radius:6px; text-align:left;">
+                    <input type="text" id="setAccName" placeholder="Account Name" style="width:100%; margin-bottom:4px; padding:4px; font-size:11px;">
+                    <input type="text" id="setAccUpi" placeholder="UPI ID (e.g. name@upi)" style="width:100%; margin-bottom:4px; padding:4px; font-size:11px;">
+                    <input type="file" id="setAccQrFile" accept="image/*" style="width:100%; margin-bottom:5px; font-size:10px;">
+                    <button type="button" onclick="saveCustomQr()" style="width:100%; background:#16a34a; color:#fff; border:none; padding:5px; border-radius:4px; font-size:11px; font-weight:bold; cursor:pointer;">Save QR</button>
                 </div>
             </div>
         </div>
