@@ -1535,6 +1535,38 @@ loadOwnerSign();
         }
     };
 })();
+    // 'দরকারি টুলস ও সফটওয়্যার' গ্রিডে 'কাস্টমার পাসপোর্ট ফটো ব্যাংক' কার্ড যোগ করা
+(function() {
+    function addPhotoBankCard() {
+        if (document.getElementById('card-photo-bank')) return;
+        var allDivs = document.querySelectorAll('div, a');
+        var targetCard = null;
+        for (var i = 0; i < allDivs.length; i++) {
+            if (allDivs[i].innerText && allDivs[i].innerText.includes('পাসপোর্ট ফটো শিট মেকার')) {
+                targetCard = allDivs[i];
+                break;
+            }
+        }
+        if (targetCard && targetCard.parentNode) {
+            var card = document.createElement('div');
+            card.id = 'card-photo-bank';
+            card.style.cssText = 'background: linear-gradient(135deg, #0284c7, #0369a1); color: white; padding: 14px; border-radius: 12px; cursor: pointer; display: flex; align-items: center; gap: 10px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); transition: transform 0.2s;';
+            card.innerHTML = '<div style="font-size: 24px;">📸</div><div><div style="font-weight: bold; font-size: 14px;">কাস্টমার ফটো ব্যাংক</div><div style="font-size: 11px; opacity: 0.9;">নাম ও তারিখ দিয়ে ছবি সেভ রাখুন</div></div>';
+            card.onclick = function() {
+                var box = document.getElementById('passport-photo-bank-box');
+                if (box) {
+                    box.scrollIntoView({ behavior: 'smooth' });
+                    box.style.boxShadow = '0 0 0 4px #38bdf8';
+                    setTimeout(function() { box.style.boxShadow = '0 4px 12px rgba(0,0,0,0.06)'; }, 1500);
+                } else {
+                    alert("প্রথমে নিচে থাকা পাসপোর্ট ফটো ব্যাংকের কোডটি সেভ করুন!");
+                }
+            };
+            targetCard.parentNode.appendChild(card);
+        }
+    }
+    setInterval(addPhotoBankCard, 1000);
+})();
 </script>
 </body>
 </html>
