@@ -1410,6 +1410,131 @@ loadOwnerSign();
         finishDownload();
     }
 }
+    // প্রতিটি অ্যাকাউন্টের আলাদা ব্যালেন্স হিস্ট্রি (যোগ ও খরচের সম্পূর্ণ হিসাব)
+(function() {
+    function getHistKey() {
+        var u = null;
+        try { u = JSON.parse(localStorage.getItem('riya_user')); } catch (e) {}
+        var id = (u && (u.mob || u.email || u.name)) ? (u.mob || u.email || u.name).trim().toLowerCase() : "guest";
+        return 'riya_bal_history_' + id;
+    }
+
+    function addHistoryEntry(type, amount, note) {
+        var list = [];
+        try { list = JSON.parse(localStorage.getItem(getHistKey())) || []; } catch (e) {}
+        var now = new Date();
+        var dt = now.toLocaleDateString('en-IN') + " " + now.toLocaleTimeString('en-IN', {hour: '2-digit', minute:'2-digit'});
+        list.unshift({
+            date: dt,
+            type: type, // 'ADD' বা 'SPEND'
+            amount: amount,
+            note: note
+        });
+        if (list.length > 100) list.pop(); // সর্বোচ্চ ১০০টি হিসাব সেভ থাকবে
+        localStorage.setItem(getHistKey(), JSON.stringify(list));
+    }
+
+    // ১. Available Balance বারের পাশে '📜 History' বাটন বসানো
+    function injectHistoryBtn() {
+        if (document.getElementById('btn-bal-hist')) return;
+        var balVal = document.getElementById('only-bal-val');
+        if (balVal && balVal.parentNode) {
+            var hBtn = document.createElement('button');
+            hBtn.id = 'btn-bal-hist';
+            hBtn.type = 'button';
+            hBtn.innerHTML = '📜 History';
+            hBtn.style.cssText = 'background:#0f172a; color:#38bdf8; border:1px solid #38bdf8; padding:3px 10px; border-radius:6px; font-size:12px; font-weight:bold; cursor:pointer; margin-left:8px;';
+            hBtn.onclick = openBalanceHistory;
+            balVal.parentNode.appendChild(hBtn);
+        }
+    }
+    setInterval(injectHistoryBtn, 1000);
+
+    // ২. ব্যালেন্স যোগ (Add) ও এডিট (Edit) হলে অটোমেটিক হিস্ট্রিতে লেখা
+    var oldAdd = window.addOnlyBalance;
+    window.addOnlyBalance = function() {
+        var inp = document.getElementById('add-bal-input');
+        var amt = inp ? parseFloat(inp.value) : 0;
+        if (typeof oldAdd === 'function') oldAdd();
+        if (!isNaN(amt) && amt > 0) {
+            addHistoryEntry('ADD', amt, 'ব্যালেন্স যোগ করা হয়েছে (Add Balance)');
+        }
+    };
+
+    var oldEdit = window.editOnlyBalance;
+    window.editOnlyBalance = function() {
+        var before = (typeof getCurrentUserBal === 'function') ? getCurrentUserBal() : 0;
+        if (typeof oldEdit === 'function') oldEdit();
+        var after = (typeof getCurrentUserBal === 'function') ? getCurrentUserBal() : 0;
+        if (after !== before) {
+            var diff = after - before;
+            addHistoryEntry(diff > 0 ? 'ADD' : 'SPEND', Math.abs(diff), 'ব্যালেন্স এডিট করা হয়েছে (Manual Edit)');
+        }
+    };
+
+    // ৩. Confirm Payment করলে খরচের হিসাব অটোমেটিক হিস্ট্রিতে লেখা
+    document.addEventListener('click', function(e) {
+        if (e.target && e.target.innerText && e.target.innerText.includes('Confirm Payment')) {
+            var work = (document.getElementById('qWork') ? document.getElementById('qWork').value.trim() : "") || "Online Service";
+            var totEl = document.getElementById('qTotal') || document.getElementById('totalBillDisplay');
+            var amt = totEl ? parseFloat(totEl.innerText) : 0;
+            if (amt > 0) {
+                addHistoryEntry('SPEND', amt, 'কাজ: ' + work);
+            }
+        }
+    });
+
+    // ৪. হিস্ট্রি পপ-আপ বক্স তৈরি ও দেখানো
+    window.openBalanceHistory = function() {
+        var oldModal = document.getElementById('bal-hist-modal');
+        if (oldModal) oldModal.remove();
+
+        var list = [];
+        try { list = JSON.parse(localStorage.getItem(getHistKey())) || []; } catch (e) {}
+
+        var rowsHtml = "";
+        if (list.length === 0) {
+            rowsHtml = '<div style="text-align:center; padding:25px; color:#64748b; font-size:13px;">এখনো কোনো লেনদেনের হিস্ট্রি জমা হয়নি।</div>';
+        } else {
+            for (var i = 0; i < list.length; i++) {
+                var item = list[i];
+                var isAdd = (item.type === 'ADD');
+                var badgeColor = isAdd ? '#16a34a' : '#dc2626';
+                var sign = isAdd ? '+ ₹' : '- ₹';
+                rowsHtml += '<div style="display:flex; justify-content:space-between; align-items:center; padding:10px 12px; border-bottom:1px solid #e2e8f0; text-align:left;">' +
+                    '<div>' +
+                        '<div style="font-size:13px; font-weight:bold; color:#0f172a;">' + item.note + '</div>' +
+                        '<div style="font-size:11px; color:#64748b; margin-top:2px;">🕒 ' + item.date + '</div>' +
+                    '</div>' +
+                    '<div style="font-size:14px; font-weight:bold; color:' + badgeColor + ';">' + sign + item.amount + '</div>' +
+                '</div>';
+            }
+        }
+
+        var modal = document.createElement('div');
+        modal.id = 'bal-hist-modal';
+        modal.style.cssText = 'position:fixed; top:0; left:0; width:100%; height:100vh; background:rgba(15,23,42,0.75); display:flex; justify-content:center; align-items:center; z-index:99999; padding:15px;';
+        modal.innerHTML = '<div style="background:#fff; border-radius:14px; width:100%; max-width:440px; max-height:80vh; display:flex; flex-direction:column; overflow:hidden; box-shadow:0 20px 50px rgba(0,0,0,0.4);">' +
+            '<div style="background:#0f172a; color:#fff; padding:14px 18px; display:flex; justify-content:space-between; align-items:center;">' +
+                '<span style="font-size:15px; font-weight:bold;">📜 ব্যালেন্স যোগ ও খরচের হিস্ট্রি</span>' +
+                '<button onclick="document.getElementById(\'bal-hist-modal\').remove()" style="background:none; border:none; color:#f87171; font-size:20px; font-weight:bold; cursor:pointer;">&times;</button>' +
+            '</div>' +
+            '<div style="overflow-y:auto; flex:1;">' + rowsHtml + '</div>' +
+            '<div style="padding:10px 15px; background:#f8fafc; border-top:1px solid #e2e8f0; display:flex; justify-content:space-between;">' +
+                '<button onclick="clearMyBalanceHistory()" style="background:#dc2626; color:#fff; border:none; padding:6px 12px; border-radius:6px; font-size:12px; font-weight:bold; cursor:pointer;">🗑️ Clear History</button>' +
+                '<button onclick="document.getElementById(\'bal-hist-modal\').remove()" style="background:#334155; color:#fff; border:none; padding:6px 16px; border-radius:6px; font-size:12px; font-weight:bold; cursor:pointer;">Close</button>' +
+            '</div>' +
+        '</div>';
+        document.body.appendChild(modal);
+    };
+
+    window.clearMyBalanceHistory = function() {
+        if (confirm("আপনি কি আপনার অ্যাকাউন্টের সব ব্যালেন্স হিস্ট্রি মুছে ফেলতে চান?")) {
+            localStorage.removeItem(getHistKey());
+            openBalanceHistory();
+        }
+    };
+})();
 </script>
 </body>
 </html>
