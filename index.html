@@ -1718,31 +1718,45 @@ loadOwnerSign();
         }
     }
 })()
-   // 'দরকারি টুলস ও হেল্পার' গ্রিডের ঠিক ভেতরে 'কাস্টমার ফটো ব্যাংক' কার্ড বসানো
+ // 'দরকারি টুলস ও হেল্পার' গ্রিডের ঠিক ভেতরে 'কাস্টমার ফটো ব্যাংক' কার্ড বসানো
 (function() {
     function addPhotoBankCard() {
         if (document.getElementById('card-photo-bank')) return;
-        var allEls = document.querySelectorAll('div, a');
-        var targetCard = null;
-        for (var i = 0; i < allEls.length; i++) {
-            // সরাসরি 'পাসপোর্ট ফটো শিট মেকার' লেখার আসল কার্ডটি ধরা
-            if (allEls[i].children.length <= 3 && allEls[i].innerText && allEls[i].innerText.includes('পাসপোর্ট ফটো শিট মেকার')) {
-                targetCard = allEls[i];
-                break;
+        
+        // সরাসরি 'জরুরি সরকারি ছুটির তালিকা' লেখা টেক্সটটি খুঁজে তার মূল কার্ড বের করা
+        var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
+        var node, targetCard = null;
+        while ((node = walker.nextNode())) {
+            if (node.nodeValue && node.nodeValue.includes('জরুরি সরকারি ছুটির তালিকা')) {
+                var el = node.parentElement;
+                // কার্ডটির মূল কন্টেইনার খোঁজা যার প্যারেন্ট গ্রিডে অনেকগুলো কার্ড আছে
+                while (el && el.parentElement && el.parentElement.children.length < 6) {
+                    el = el.parentElement;
+                }
+                if (el && el.parentElement && el.parentElement.children.length >= 6) {
+                    targetCard = el;
+                    break;
+                }
             }
         }
-        if (targetCard && targetCard.parentNode) {
-            var card = document.createElement('div');
+
+        if (targetCard && targetCard.parentElement) {
+            var card = targetCard.cloneNode(true); // পাশের কার্ডের হুবহু ডিজাইন কপি করা
             card.id = 'card-photo-bank';
-            card.className = targetCard.className; // পাশের কার্ডের হুবহু ডিজাইন ও সাইজ নেওয়া
-            card.style.cssText = 'background: linear-gradient(135deg, #0284c7, #0369a1); color: white; padding: 14px; border-radius: 12px; cursor: pointer; display: flex; align-items: flex-start; gap: 10px; box-shadow: 0 4px 10px rgba(0,0,0,0.1);';
-            card.innerHTML = '<div style="font-size: 22px;">📸</div><div><div style="font-weight: bold; font-size: 14px;">কাস্টমার ফটো ব্যাংক</div><div style="font-size: 11px; opacity: 0.9;">নাম ও তারিখ দিয়ে ছবি সেভ রাখুন</div></div>';
-            card.onclick = function() {
+            card.removeAttribute('onclick');
+            card.removeAttribute('href');
+            card.style.background = 'linear-gradient(135deg, #0284c7, #0369a1)';
+            card.style.color = '#ffffff';
+            card.style.cursor = 'pointer';
+            card.innerHTML = '<div style="font-size: 24px; margin-bottom: 4px;">📸</div><div style="font-weight: bold; font-size: 14px;">কাস্টমার ফটো ব্যাংক</div><div style="font-size: 11px; opacity: 0.9;">নাম ও তারিখ দিয়ে ছবি সেভ রাখুন</div>';
+            
+            card.onclick = function(e) {
+                e.preventDefault();
                 if (typeof openPassportPhotoModal === 'function') {
                     openPassportPhotoModal();
                 }
             };
-            targetCard.parentNode.appendChild(card);
+            targetCard.parentElement.appendChild(card);
         }
     }
     setInterval(addPhotoBankCard, 800);
