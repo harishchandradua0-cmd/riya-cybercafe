@@ -1078,6 +1078,68 @@ document.addEventListener('click', resetIdleTimer);
             }
         }
     });
+    // প্রোফাইল অংশে অটোমেটিক 'Delete Account' বাটন যোগ করার কোড
+(function() {
+    function addDeleteAccButton() {
+        if (document.getElementById('btn-del-acc')) return;
+        var targetBox = document.getElementById('show-name') || document.querySelector('.header-right') || document.body;
+        
+        var delBtn = document.createElement('button');
+        delBtn.id = 'btn-del-acc';
+        delBtn.innerHTML = '🗑️ Delete Account';
+        delBtn.style.cssText = 'background:#dc2626; color:white; border:none; padding:5px 11px; border-radius:6px; font-size:12px; font-weight:bold; cursor:pointer; margin-left:8px;';
+        delBtn.onclick = deleteCurrentUserAccount;
+
+        if (targetBox && targetBox.parentNode && targetBox.id === 'show-name') {
+            targetBox.parentNode.appendChild(delBtn);
+        } else {
+            delBtn.style.position = 'fixed';
+            delBtn.style.top = '14px';
+            delBtn.style.right = '110px';
+            delBtn.style.zIndex = '9999';
+            document.body.appendChild(delBtn);
+        }
+    }
+
+    window.deleteCurrentUserAccount = function() {
+        var u = null;
+        try { u = JSON.parse(localStorage.getItem('riya_user')); } catch (e) {}
+        if (!u) { alert("কোনো লগইন করা অ্যাকাউন্ট পাওয়া যায়নি!"); return; }
+
+        if (!confirm("⚠️ আপনি কি নিশ্চিত যে '" + (u.name || "User") + "' অ্যাকাউন্টটি স্থায়ীভাবে ডিলিট করতে চান?")) {
+            return;
+        }
+
+        var id = (u.mob || u.email || u.name || "").trim().toLowerCase();
+
+        // ১. অ্যাকাউন্টের সেভ করা ব্যালেন্স মুছে ফেলা
+        if (id) localStorage.removeItem('riya_only_bal_' + id);
+
+        // ২. ইউজার লিস্ট থেকে অ্যাকাউন্টটি মুছে ফেলা
+        for (var i = 0; i < localStorage.length; i++) {
+            var key = localStorage.key(i);
+            try {
+                var val = JSON.parse(localStorage.getItem(key));
+                if (Array.isArray(val)) {
+                    var filtered = val.filter(function(item) {
+                        var m = (item.mob || item.mobile || "").trim().toLowerCase();
+                        var e = (item.email || "").trim().toLowerCase();
+                        return (m !== id && e !== id);
+                    });
+                    localStorage.setItem(key, JSON.stringify(filtered));
+                }
+            } catch (err) {}
+        }
+
+        // ৩. বর্তমান লগইন সেশন মুছে লগইন স্ক্রিনে ফেরত পাঠানো
+        localStorage.removeItem('riya_user');
+        alert("✅ আপনার অ্যাকাউন্টটি সফলভাবে ডিলিট করা হয়েছে!");
+        location.reload();
+    };
+
+    window.addEventListener('load', addDeleteAccButton);
+    setTimeout(addDeleteAccButton, 800);
+})();
 </script>
 </body>
 </html>
