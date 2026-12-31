@@ -788,6 +788,7 @@ document.addEventListener('click', resetIdleTimer);
                     <input type="file" id="upload-sign-input" accept="image/*" style="display:none;" onchange="saveOwnerSign(this)">
                     <button type="button" onclick="document.getElementById('upload-sign-input').click()" style="background:#0284c7; color:#fff; border:none; padding:8px 12px; border-radius:6px; font-size:12px; font-weight:bold; cursor:pointer;">✍️ Upload / Change Sign</button>
                     <button type="button" id="btn-remove-sign" onclick="removeOwnerSign()" style="display:none; background:#dc2626; color:#fff; border:none; padding:8px 10px; border-radius:6px; font-size:12px; font-weight:bold; cursor:pointer;">🗑️ Remove</button>
+                    <button type="button" onclick="saveReceiptAsImage()" style="background:#7c3aed; color:#fff; border:none; padding:8px 14px; border-radius:6px; font-size:13px; font-weight:bold; cursor:pointer;">💾 Save & Download</button>
                     <button type="button" onclick="window.print()" style="background:#2e7d32; color:#fff; border:none; padding:8px 16px; border-radius:6px; font-size:13px; font-weight:bold; cursor:pointer;">🖨️ Print Receipt</button>
                     <button type="button" onclick="closeQrPopup()" style="background:#1565c0; color:#fff; border:none; padding:8px 18px; border-radius:6px; font-size:13px; font-weight:bold; cursor:pointer;">Done</button>
                 </div>
@@ -1313,6 +1314,102 @@ loadOwnerSign();
         }, 1500);
     };
 })();
+    function saveReceiptAsImage() {
+    var recNo = (document.getElementById('recNo') ? document.getElementById('recNo').innerText : "Receipt");
+    var date = (document.getElementById('recDateTime') ? document.getElementById('recDateTime').innerText : "");
+    var cName = (document.getElementById('recCustName') ? document.getElementById('recCustName').innerText : "Customer");
+    var cMob = (document.getElementById('recCustMob') ? document.getElementById('recCustMob').innerText : "N/A");
+    var cAddr = (document.getElementById('recCustAddr') ? document.getElementById('recCustAddr').innerText : "N/A");
+    var serv = (document.getElementById('recService') ? document.getElementById('recService').innerText : "Service");
+    var govt = (document.getElementById('recGovt') ? document.getElementById('recGovt').innerText : "0");
+    var chg = (document.getElementById('recCharge') ? document.getElementById('recCharge').innerText : "0");
+    var tot = (document.getElementById('recTotal') ? document.getElementById('recTotal').innerText : "0");
+
+    var canvas = document.createElement('canvas');
+    canvas.width = 460;
+    canvas.height = 560;
+    var ctx = canvas.getContext('2d');
+
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.strokeStyle = "#334155";
+    ctx.lineWidth = 3;
+    ctx.setLineDash([8, 5]);
+    ctx.strokeRect(18, 18, canvas.width - 36, canvas.height - 36);
+    ctx.setLineDash([]);
+
+    ctx.fillStyle = "#0f172a";
+    ctx.textAlign = "center";
+    ctx.font = "bold 20px Arial";
+    ctx.fillText("RIYA MOBILE & CYBERCAFE", 230, 56);
+    ctx.font = "13px Arial";
+    ctx.fillStyle = "#475569";
+    ctx.fillText("Kharagpur-II, West Bengal", 230, 76);
+    ctx.font = "bold 14px Arial";
+    ctx.fillStyle = "#1e3a8a";
+    ctx.fillText("CUSTOMER PAYMENT RECEIPT", 230, 98);
+    ctx.font = "12px Arial";
+    ctx.fillStyle = "#64748b";
+    ctx.fillText(date, 230, 118);
+
+    ctx.beginPath(); ctx.moveTo(35, 132); ctx.lineTo(425, 132); ctx.strokeStyle = "#94a3b8"; ctx.lineWidth = 1; ctx.stroke();
+
+    ctx.textAlign = "left";
+    ctx.fillStyle = "#0f172a";
+    ctx.font = "14px Arial";
+    ctx.fillText("Receipt No: " + recNo, 40, 160);
+    ctx.fillText("Customer Name: " + cName, 40, 186);
+    ctx.fillText("Mobile No: " + cMob, 40, 212);
+    ctx.fillText("Address: " + cAddr, 40, 238);
+
+    ctx.beginPath(); ctx.moveTo(35, 255); ctx.lineTo(425, 255); ctx.stroke();
+
+    ctx.fillText("Service: " + serv, 40, 282);
+    ctx.fillText("Govt. Fee: Rs. " + govt, 40, 308);
+    ctx.fillText("Service Charge: Rs. " + chg, 40, 334);
+
+    ctx.fillStyle = "#f1f5f9";
+    ctx.fillRect(35, 352, 390, 38);
+    ctx.fillStyle = "#0f172a";
+    ctx.font = "bold 17px Arial";
+    ctx.fillText("TOTAL PAID:", 45, 377);
+    ctx.textAlign = "right";
+    ctx.fillText("Rs. " + tot, 415, 377);
+
+    ctx.textAlign = "left";
+    ctx.font = "bold 13px Arial";
+    ctx.fillText("Received By: RIYA MOBILE & CYBERCAFE", 40, 425);
+    ctx.fillStyle = "#15803d";
+    ctx.fillText("Status: PAID (Successful)", 40, 448);
+
+    function finishDownload() {
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#0f172a";
+        ctx.font = "bold 14px Arial";
+        ctx.fillText("ধন্যবাদ! আবার আসবেন।", 230, 515);
+
+        var link = document.createElement('a');
+        link.download = recNo + "_" + cName + ".png";
+        link.href = canvas.toDataURL("image/png");
+        link.click();
+    }
+
+    var signImg = document.getElementById('rec-sign-img');
+    if (signImg && signImg.src && signImg.style.display !== 'none') {
+        var imgObj = new Image();
+        imgObj.onload = function() {
+            ctx.drawImage(imgObj, 305, 405, 110, 40);
+            ctx.textAlign = "center";
+            ctx.fillStyle = "#334155";
+            ctx.font = "bold 11px Arial";
+            ctx.fillText("Authorized Signature", 360, 460);
+            finishDownload();
+        };
+        imgObj.src = signImg.src;
+    } else {
+        finishDownload();
+    }
+}
 </script>
 </body>
 </html>
