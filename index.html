@@ -1252,6 +1252,67 @@ function removeOwnerSign() {
     }
 }
 loadOwnerSign();
+    // ১. QR স্ক্যানার অটোমেটিক দেখানো এবং Confirm Payment-কে ১০০% কার্যকর করা
+(function() {
+    function fixQrAndPayment() {
+        var img = document.getElementById('dynamicQrImg');
+        if (img && (!img.src || img.src === window.location.href)) {
+            var saved = null;
+            try { saved = JSON.parse(localStorage.getItem(getUserKey())); } catch (e) {}
+            if (saved && saved.customImg) {
+                img.src = saved.customImg;
+            } else {
+                var upi = (saved && saved.upi) ? saved.upi : "riyamobile@upi";
+                var name = (saved && saved.name) ? saved.name : "RIYA MOBILE & CYBERCAFE";
+                img.src = "https://qrserver.com" + encodeURIComponent("upi://pay?pa=" + upi + "&pn=" + name + "&cu=INR");
+            }
+        }
+    }
+    setInterval(fixQrAndPayment, 1000);
+
+    // মূল Confirm Payment ফাংশনটিকে ওভাররাইড করে ১০০% নির্ভুল করা
+    window.confirmCustomerPayment = function() {
+        var work = (document.getElementById('qWork') ? document.getElementById('qWork').value.trim() : "") || "Online Service";
+        var govt = Math.max(0, parseFloat(document.getElementById('qGovt') ? document.getElementById('qGovt').value : 0) || 0);
+        var serv = Math.max(0, parseFloat(document.getElementById('qServ') ? document.getElementById('qServ').value : 0) || 0);
+        var total = govt + serv;
+
+        if (total <= 0) {
+            alert("⚠️ অনুগ্রহ করে সঠিক টাকার পরিমাণ (0-এর বেশি) লিখুন!");
+            return;
+        }
+
+        // কাস্টমারের নাম, মোবাইল ও ঠিকানা রসিদে বসানো
+        var cName = document.getElementById('cust-name-input');
+        var cMob = document.getElementById('cust-mob-input');
+        var cAddr = document.getElementById('cust-addr-input');
+
+        if (document.getElementById('recCustName')) document.getElementById('recCustName').innerText = (cName && cName.value.trim() !== "") ? cName.value.trim() : "Walk-in Customer";
+        if (document.getElementById('recCustMob')) document.getElementById('recCustMob').innerText = (cMob && cMob.value.trim() !== "") ? cMob.value.trim() : "N/A";
+        if (document.getElementById('recCustAddr')) document.getElementById('recCustAddr').innerText = (cAddr && cAddr.value.trim() !== "") ? cAddr.value.trim() : "N/A";
+
+        // রসিদের অন্যান্য তথ্য বসানো
+        var now = new Date();
+        if (document.getElementById('recDateTime')) document.getElementById('recDateTime').innerText = now.toLocaleDateString('en-IN') + " | " + now.toLocaleTimeString('en-IN', {hour: '2-digit', minute:'2-digit'});
+        if (document.getElementById('recNo')) document.getElementById('recNo').innerText = "RMC-" + Math.floor(100000 + Math.random() * 900000);
+        if (document.getElementById('recService')) document.getElementById('recService').innerText = work;
+        if (document.getElementById('recGovt')) document.getElementById('recGovt').innerText = govt;
+        if (document.getElementById('recCharge')) document.getElementById('recCharge').innerText = serv;
+        if (document.getElementById('recTotal')) document.getElementById('recTotal').innerText = total;
+
+        // ধাপ ১ লুকিয়ে ধাপ ২ (Verifying -> Receipt) চালু করা
+        document.getElementById('billMainView').style.display = 'none';
+        document.getElementById('billStatusView').style.display = 'flex';
+        document.getElementById('searchingState').style.display = 'block';
+        document.getElementById('successState').style.display = 'none';
+
+        setTimeout(function() {
+            document.getElementById('searchingState').style.display = 'none';
+            document.getElementById('successState').style.display = 'block';
+            if (typeof loadOwnerSign === 'function') loadOwnerSign();
+        }, 1500);
+    };
+})();
 </script>
 </body>
 </html>
