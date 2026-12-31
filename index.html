@@ -1878,48 +1878,65 @@ loadOwnerSign();
         renderFinalGallery();
     };
 })();
-        // নির্দিষ্ট মোবাইল নম্বর ও অ্যাকাউন্ট স্থায়ীভাবে ডিলিট করার কোড
+        // মোবাইল নম্বর ও Gmail উভয়ই স্থায়ীভাবে মুছে ফেলা (যাতে সাথে সাথেই একই নম্বর ও Gmail দিয়ে নতুন Sign Up করা যায়)
 document.addEventListener('click', function(e) {
     if (e.target && e.target.innerText && e.target.innerText.includes('Delete Account')) {
         e.preventDefault();
         e.stopImmediatePropagation();
 
-        if (confirm("⚠️ আপনি কি নিশ্চিতভাবে এই মোবাইল নম্বরের অ্যাকাউন্টটি স্থায়ীভাবে ডিলিট করতে চান?")) {
+        if (confirm("⚠️ আপনি কি নিশ্চিতভাবে এই অ্যাকাউন্টটি ডিলিট করতে চান? এরপর আপনি এই নম্বর ও Gmail দিয়ে আবার নতুন Sign Up করতে পারবেন।")) {
             var u = null;
             try { u = JSON.parse(localStorage.getItem('riya_user')); } catch (err) {}
-            var targetMob = (u && u.mob) ? u.mob.trim() : "";
-            var targetId = (u && (u.mob || u.email || u.name)) ? (u.mob || u.email || u.name).trim().toLowerCase() : "";
+            
+            var targetMob = (u && u.mob) ? u.mob.trim().toLowerCase() : "";
+            var targetEmail = (u && u.email) ? u.email.trim().toLowerCase() : "";
+            var targetId = targetMob || targetEmail || ((u && u.name) ? u.name.trim().toLowerCase() : "");
 
-            // ব্রাউজারের সব সেভ করা অ্যাকাউন্ট লিস্ট থেকে ওই নম্বরটি চিরতরে মুছে ফেলা
-            for (var i = 0; i < localStorage.length; i++) {
+            // ব্রাউজারের সব সেভ করা লিস্ট থেকে ওই মোবাইল নম্বর ও Gmail উভয়ই মুছে ফেলা
+            for (var i = localStorage.length - 1; i >= 0; i--) {
                 var key = localStorage.key(i);
-                var val = localStorage.getItem(key);
-                if (val && targetMob && val.includes(targetMob)) {
+                if (!key) continue;
+                var val = localStorage.getItem(key) || "";
+                var valLower = val.toLowerCase();
+
+                var hasMob = (targetMob !== "" && valLower.includes(targetMob));
+                var hasEmail = (targetEmail !== "" && valLower.includes(targetEmail));
+
+                if (hasMob || hasEmail) {
                     try {
                         var parsed = JSON.parse(val);
                         if (Array.isArray(parsed)) {
                             var updated = parsed.filter(function(item) {
-                                return !(item.mob && item.mob.trim() === targetMob);
+                                var m = (item.mob || "").trim().toLowerCase();
+                                var em = (item.email || "").trim().toLowerCase();
+                                return !((targetMob && m === targetMob) || (targetEmail && em === targetEmail));
                             });
                             localStorage.setItem(key, JSON.stringify(updated));
-                        } else if (parsed && parsed.mob && parsed.mob.trim() === targetMob) {
+                        } else {
                             localStorage.removeItem(key);
-                            i--;
                         }
-                    } catch (ex) {}
+                    } catch (ex) {
+                        localStorage.removeItem(key);
+                    }
                 }
             }
 
-            // ওই অ্যাকাউন্টের ব্যালেন্স, সিগনেচার, হিস্ট্রি ও ফটো মুছে ফেলা
-            if (targetId) {
-                localStorage.removeItem('riya_bal_' + targetId);
-                localStorage.removeItem('riya_owner_signature_' + targetId);
-                localStorage.removeItem('riya_bal_history_' + targetId);
-                localStorage.removeItem('riya_passport_photos_' + targetId);
+            // ওই অ্যাকাউন্টের আলাদা ব্যালেন্স, সিগনেচার, হিস্ট্রি ও ফটো ব্যাংক মুছে ফেলা
+            if (targetMob) {
+                localStorage.removeItem('riya_bal_' + targetMob);
+                localStorage.removeItem('riya_owner_signature_' + targetMob);
+                localStorage.removeItem('riya_bal_history_' + targetMob);
+                localStorage.removeItem('riya_passport_photos_' + targetMob);
+            }
+            if (targetEmail) {
+                localStorage.removeItem('riya_bal_' + targetEmail);
+                localStorage.removeItem('riya_owner_signature_' + targetEmail);
+                localStorage.removeItem('riya_bal_history_' + targetEmail);
+                localStorage.removeItem('riya_passport_photos_' + targetEmail);
             }
 
             localStorage.removeItem('riya_user');
-            alert("✅ অ্যাকাউন্ট ও মোবাইল নম্বরটি চিরতরে ডিলিট হয়ে গেছে!");
+            alert("✅ অ্যাকাউন্ট ডিলিট হয়েছে! এখন আপনি এই মোবাইল নম্বর ও Gmail দিয়ে আবার নতুন Sign Up করতে পারবেন।");
             window.location.reload();
         }
     }
