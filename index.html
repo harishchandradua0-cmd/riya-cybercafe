@@ -1718,40 +1718,35 @@ loadOwnerSign();
         }
     }
 })()
-// ওয়েবসাইটের একদম নিচে (Quick Work Notepad-এর নিচে) স্থায়ী 'কাস্টমার ফটো ব্যাংক' বক্স বসানো
+// 'Save Note' বাটনের ঠিক পাশেই '📸 ফটো ব্যাংক' বাটন বসানো
 (function() {
-    function placePhotoBankAtBottom() {
+    function placePhotoBankBesideSaveNote() {
         if (document.getElementById('card-photo-bank')) return;
-        var noteArea = document.querySelector('textarea');
-        var container = noteArea ? noteArea.parentElement : document.body;
-
-        var box = document.createElement('div');
-        box.id = 'card-photo-bank';
-        box.style.cssText = 'margin-top: 16px; background: linear-gradient(135deg, #0284c7, #0369a1); color: #ffffff; padding: 14px 18px; border-radius: 12px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 4px 12px rgba(2, 132, 199, 0.25);';
-        box.innerHTML = 
-            '<div style="display:flex; align-items:center; gap:12px; text-align:left;">' +
-                '<span style="font-size:26px;">📸</span>' +
-                '<div>' +
-                    '<div style="font-weight:bold; font-size:15px;">কাস্টমার পাসপোর্ট ফটো ব্যাংক (Customer Photo Storage)</div>' +
-                    '<div style="font-size:12px; opacity:0.9;">কাস্টমারের নাম ও তারিখ দিয়ে পাসপোর্ট ছবি সেভ রাখুন ও খুঁজুন</div>' +
-                '</div>' +
-            '</div>' +
-            '<span style="background:#ffffff; color:#0369a1; padding:6px 12px; border-radius:20px; font-size:12px; font-weight:bold;">Open Gallery ➔</span>';
-
-        box.onclick = function() {
-            if (typeof openPassportPhotoModal === 'function') {
-                openPassportPhotoModal();
+        var btns = document.querySelectorAll('button');
+        var saveNoteBtn = null;
+        for (var i = 0; i < btns.length; i++) {
+            if (btns[i].innerText && btns[i].innerText.includes('Save Note')) {
+                saveNoteBtn = btns[i];
+                break;
             }
-        };
-
-        if (container && container.parentElement && noteArea) {
-            container.parentElement.appendChild(box);
-        } else {
-            document.body.appendChild(box);
+        }
+        if (saveNoteBtn && saveNoteBtn.parentElement) {
+            var btn = document.createElement('button');
+            btn.id = 'card-photo-bank';
+            btn.type = 'button';
+            btn.innerHTML = '📸 ফটো ব্যাংক';
+            btn.style.cssText = 'background: #0284c7; color: #ffffff; border: none; padding: 8px 14px; border-radius: 6px; font-size: 13px; font-weight: bold; cursor: pointer; margin-right: 8px; box-shadow: 0 2px 6px rgba(2,132,199,0.3);';
+            btn.onclick = function() {
+                if (typeof openPassportPhotoModal === 'function') {
+                    openPassportPhotoModal();
+                } else {
+                    alert("পপ-আপ কোডটি লোড হচ্ছে, অনুগ্রহ করে পেজটি রিফ্রেশ করুন!");
+                }
+            };
+            saveNoteBtn.parentElement.insertBefore(btn, saveNoteBtn);
         }
     }
-    window.addEventListener('load', placePhotoBankAtBottom);
-    setTimeout(placePhotoBankAtBottom, 800);
+    setInterval(placePhotoBankBesideSaveNote, 800);
 })();
 </script>
 </body>
