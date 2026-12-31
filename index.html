@@ -676,93 +676,116 @@ document.addEventListener('click', resetIdleTimer);
 
 <!-- পেমেন্ট, স্ক্যানার ও কাস্টমার রসিদ পপ-আপ বক্স -->
 <div id="qrBillPopup">
-  <div class="qr-card" style="min-height: 340px;">
-    <span class="qr-close no-print" onclick="closeQrPopup()">&times;</span>
-    
-    <!-- কাজের বিবরণ, রেট ও স্ক্যানার -->
-    <div id="billMainView" style="display:flex; width:100%; gap:20px;">
-      <div class="qr-left">
-        <h3 style="margin:0; color:#1565c0;">RIYA MOBILE & CYBERCAFE</h3>
-        <label><b>কী কাজ করেছেন:</b></label>
-        <input type="text" id="qWork">
-        <label><b>Govt. Rate (₹):</b></label>
-        <input type="number" id="qGovt" oninput="calcBill()">
-        <label><b>Service Rate (₹):</b></label>
-        <input type="number" id="qServ" oninput="calcBill()">
-        <div class="qr-total">Total: ₹ <span id="qTotal">0</span></div>
-        
-        <button type="button" onclick="verifyPaymentEffect()" style="background:#2e7d32; color:#fff; border:none; padding:10px; border-radius:6px; font-size:15px; font-weight:bold; cursor:pointer; margin-top:5px;">✔ Confirm Payment</button>
-      </div>
+    <div class="qr-card" style="min-height: 340px;">
+        <span class="qr-close no-print" onclick="closeQrPopup()">&times;</span>
 
-      <div class="qr-right">
-        <h4 style="margin:0 0 8px 0; color:#5e35b1;">Scan & Pay</h4>
-        <img id="dynamicQrImg" src="" alt="QR Scanner" style="display:none; width:150px; height:150px; border:1px solid #ddd; padding:5px; border-radius:8px; object-fit:contain;">
-        
-        <p id="qrOwnerName" style="font-size:13px; font-weight:bold; color:#222; margin:6px 0 2px 0;">কোনো স্ক্যানার যোগ করা নেই</p>
-        <p id="qrOwnerUpi" style="font-size:12px; font-weight:bold; color:#5e35b1; background:#f3e5f5; padding:3px 8px; border-radius:4px; margin:0 0 8px 0;"></p>
-        
-        <button type="button" onclick="toggleQrSettings()" style="background:#5e35b1; color:#fff; border:none; padding:5px 12px; border-radius:4px; font-size:12px; font-weight:bold; cursor:pointer;">➕ Add / Change Scanner</button>
+        <!-- ধাপ ১: কাজের বিবরণ, রেট ও স্ক্যানার -->
+        <div id="billMainView" style="display:flex; width:100%; gap:20px; flex-wrap:wrap;">
+            <div class="qr-left" style="flex:1; min-width:240px;">
+                <h3 style="margin:0 0 8px 0; color:#1565c0;">RIYA MOBILE & CYBERCAFE</h3>
 
-        <div id="qrSettingsBox" style="display:none; margin-top:8px; background:#f9f9f9; padding:8px; border:1px solid #ddd; border-radius:6px; width:100%; box-sizing:border-box; text-align:left;">
-          <input type="text" id="setAccName" placeholder="আপনার নাম লিখুন" style="width:100%; padding:5px; margin-bottom:5px; font-size:12px; box-sizing:border-box;">
-          <input type="text" id="setAccUpi" placeholder="আপনার UPI ID (যেমন: name@ybl)" style="width:100%; padding:5px; margin-bottom:5px; font-size:12px; box-sizing:border-box;">
-          
-          <label style="font-size:11px; font-weight:bold; color:#444; display:block; margin-bottom:3px;">অথবা QR স্ক্যানার ছবি দিন:</label>
-          <input type="file" id="setAccQrFile" accept="image/*" style="width:100%; font-size:11px; margin-bottom:6px;">
-          
-          <div style="display:flex; gap:5px;">
-            <button type="button" onclick="saveCustomQr()" style="background:#2e7d32; color:#fff; border:none; padding:6px; border-radius:4px; font-size:12px; cursor:pointer; flex:2; font-weight:bold;">Save Scanner</button>
-            <button type="button" onclick="deleteOldScanner()" style="background:#d32f2f; color:#fff; border:none; padding:6px; border-radius:4px; font-size:11px; cursor:pointer; flex:1; font-weight:bold;">🗑️ Delete</button>
-          </div>
-        </div>
-        
-    <!-- ৫ সেকেন্ড সার্চিং ও কাস্টমার রসিদ কপি -->
-    <div id="billStatusView" style="display:none; width:100%; flex-direction:column; justify-content:center; align-items:center; text-align:center; padding:10px;">
-      <div id="searchingState">
-        <div class="loader-ring"></div>
-        <h3 style="color:#1565c0; margin:0;">Verifying Payment...</h3>
-        <p style="color:#666; font-size:13px; margin-top:5px;">অনুগ্রহ করে অপেক্ষা করুন, পেমেন্ট চেক করা হচ্ছে</p>
-      </div>
-
-      <div id="successState" style="display:none; width:100%;">
-        <div id="customerReceiptBox" style="border:2px dashed #333; padding:12px; border-radius:6px; background:#fff; max-width:340px; margin:0 auto; text-align:left; font-family:monospace;">
-          <div style="text-align:center; border-bottom:1px dashed #000; padding-bottom:6px; margin-bottom:6px;">
-            <h3 style="margin:0; font-size:14px; color:#000;">RIYA MOBILE & CYBERCAFE</h3>
-            <p style="margin:2px 0; font-size:10px; color:#000;">CUSTOMER PAYMENT RECEIPT</p>
-            <p id="recDateTime" style="margin:2px 0; font-size:10px; color:#000;"></p>
-          </div>
-
-          <p style="margin:4px 0; font-size:12px;"><b>Receipt No:</b> <span id="recNo"></span></p>
-          <p style="margin:4px 0; font-size:12px;"><b>Service:</b> <span id="recWork"></span></p>
-          <p style="margin:4px 0; font-size:12px;"><b>Govt. Fee:</b> ₹ <span id="recGovt">0</span></p>
-          <p style="margin:4px 0; font-size:12px;"><b>Service Charge:</b> ₹ <span id="recServ">0</span></p>
-          
-          <div style="border-top:1px dashed #000; border-bottom:1px dashed #000; padding:5px 0; margin:6px 0; font-size:13px; font-weight:bold; display:flex; justify-content:space-between;">
-            <span>TOTAL PAID:</span>
-            <span>₹ <span id="recTotal">0</span></span>
-          </div>
-
-         <div style="display:flex; justify-content:space-between; align-items:flex-end; margin-top:8px;">
-                <div>
-                    <p style="margin:3px 0; font-size:11px;"><b>Received By:</b> RIYA MOBILE & CYBERCAFE</p>
-                    <p style="margin:3px 0; font-size:11px; font-weight:bold; color:#15803d;">Status: ✔ PAID (Successful)</p>
+                <div style="margin-bottom:6px; text-align:left;">
+                    <label style="font-size:12px; font-weight:bold;">কাস্টমারের নাম:</label>
+                    <input type="text" id="cust-name-input" placeholder="কাস্টমারের নাম লিখুন..." style="width:100%; padding:6px 8px; border:1px solid #cbd5e1; border-radius:6px; font-size:12.5px;">
                 </div>
-                <div style="text-align:center;">
-                    <img id="rec-sign-img" src="" style="display:none; max-height:38px; max-width:115px; object-fit:contain; margin:0 auto 2px auto;">
-                    <div id="rec-sign-line" style="display:none; border-top:1px dashed #334155; font-size:9.5px; padding-top:2px; font-weight:bold;">Authorized Signature</div>
+                <div style="display:flex; gap:6px; margin-bottom:6px; text-align:left;">
+                    <div style="flex:1;">
+                        <label style="font-size:12px; font-weight:bold;">মোবাইল নম্বর:</label>
+                        <input type="tel" id="cust-mob-input" placeholder="মোবাইল..." style="width:100%; padding:6px 8px; border:1px solid #cbd5e1; border-radius:6px; font-size:12.5px;">
+                    </div>
+                    <div style="flex:1.2;">
+                        <label style="font-size:12px; font-weight:bold;">ঠিকানা:</label>
+                        <input type="text" id="cust-addr-input" placeholder="ঠিকানা..." style="width:100%; padding:6px 8px; border:1px solid #cbd5e1; border-radius:6px; font-size:12.5px;">
+                    </div>
+                </div>
+
+                <label><b>কী কাজ করছেন:</b></label>
+                <input type="text" id="workNameInput" placeholder="যেমন: PAN Card / Xerox / Recharge">
+
+                <div style="display:flex; gap:8px; margin-top:6px;">
+                    <div style="flex:1;">
+                        <label><b>Govt. Fee (₹):</b></label>
+                        <input type="number" id="govtFeeInput" value="0" oninput="calcTotalBill()">
+                    </div>
+                    <div style="flex:1;">
+                        <label><b>Service Charge (₹):</b></label>
+                        <input type="number" id="serviceChargeInput" value="0" oninput="calcTotalBill()">
+                    </div>
+                </div>
+
+                <div style="margin:10px 0; font-size:16px; font-weight:bold; color:#0f172a;">
+                    Total: ₹ <span id="totalBillDisplay">0</span>
+                </div>
+
+                <button type="button" onclick="confirmCustomerPayment()" style="width:100%; background:#16a34a; color:#fff; border:none; padding:10px; border-radius:8px; font-size:14px; font-weight:bold; cursor:pointer;">✔ Confirm Payment</button>
+            </div>
+
+            <div class="qr-right" style="flex:0.8; min-width:190px; text-align:center; border-left:1px dashed #cbd5e1; padding-left:15px;">
+                <p style="font-size:12px; font-weight:bold; color:#475569; margin:0 0 6px 0;">SCAN & PAY (UPI)</p>
+                <img id="dynamicQrImg" src="" alt="QR Code" style="width:155px; height:155px; border:1px solid #e2e8f0; border-radius:8px; padding:4px; background:#fff;">
+                <input type="file" id="customQrUpload" accept="image/*" style="display:none;" onchange="uploadCustomScanner(this)">
+                <div style="margin-top:8px; display:flex; gap:5px; justify-content:center;">
+                    <button type="button" onclick="saveCustomQr()" style="background:#2e7d32; color:#fff; border:none; padding:5px 8px; border-radius:5px; font-size:11px; cursor:pointer;">Upload QR</button>
+                    <button type="button" onclick="deleteOldScanner()" style="background:#d32f2f; color:#fff; border:none; padding:5px 8px; border-radius:5px; font-size:11px; cursor:pointer;">Reset QR</button>
                 </div>
             </div>
-            <p style="text-align:center; font-size:10.5px; font-weight:bold; margin:8px 0 0 0;">🙏 ধন্যবাদ! আবার আসবেন। 🙏</p>
+        </div>
 
-        <div class="no-print" style="margin-top:12px; display:flex; justify-content:center; gap:8px; flex-wrap:wrap;">
-            <input type="file" id="upload-sign-input" accept="image/*" style="display:none;" onchange="saveOwnerSign(this)">
-            <button type="button" onclick="document.getElementById('upload-sign-input').click()" style="background:#0284c7; color:#fff; border:none; padding:8px 12px; border-radius:6px; font-size:12px; font-weight:bold; cursor:pointer;">✍️ Upload / Change Sign</button>
-            <button type="button" id="btn-remove-sign" onclick="removeOwnerSign()" style="display:none; background:#dc2626; color:#fff; border:none; padding:8px 10px; border-radius:6px; font-size:12px; font-weight:bold; cursor:pointer;">🗑️ Remove</button>
-            <button type="button" onclick="window.print()" style="background:#2e7d32; color:#fff; border:none; padding:8px 16px; border-radius:6px; font-size:13px; font-weight:bold; cursor:pointer;">🖨️ Print Receipt</button>
-            <button type="button" onclick="closeQrPopup()" style="background:#1565c0; color:#fff; border:none; padding:8px 18px; border-radius:6px; font-size:13px; font-weight:bold; cursor:pointer;">Done</button>
+        <!-- ধাপ ২: ভেরিফাইং ও কাস্টমার রসিদ কপি -->
+        <div id="billStatusView" style="display:none; width:100%; flex-direction:column; justify-content:center; align-items:center;">
+            <div id="searchingState">
+                <div class="loader-ring"></div>
+                <h3 style="color:#1565c0; margin:0;">Verifying Payment...</h3>
+                <p style="color:#666; font-size:13px; margin-top:5px;">অনুগ্রহ করে অপেক্ষা করুন, পেমেন্ট চেক করা হচ্ছে</p>
+            </div>
+
+            <div id="successState" style="display:none; width:100%;">
+                <div id="customerReceiptBox" style="border:2px dashed #333; padding:12px; border-radius:6px; background:#fff; max-width:320px; margin:0 auto; text-align:left;">
+                    <div style="text-align:center; border-bottom:1px dashed #000; padding-bottom:6px; margin-bottom:6px;">
+                        <h3 style="margin:0; font-size:14px; color:#000;">RIYA MOBILE & CYBERCAFE</h3>
+                        <p style="margin:2px 0; font-size:9.5px; color:#333;">Kharagpur-II, West Bengal</p>
+                        <p style="margin:2px 0; font-size:10px; font-weight:bold; color:#000;">CUSTOMER PAYMENT RECEIPT</p>
+                        <p id="recDateTime" style="margin:2px 0; font-size:9.5px; color:#000;"></p>
+                    </div>
+
+                    <p style="margin:3px 0; font-size:11px;"><b>Receipt No:</b> <span id="recNo"></span></p>
+                    <p style="margin:3px 0; font-size:11px;"><b>Customer Name:</b> <span id="recCustName">Walk-in Customer</span></p>
+                    <p style="margin:3px 0; font-size:11px;"><b>Mobile No:</b> <span id="recCustMob">N/A</span></p>
+                    <p style="margin:3px 0; font-size:11px;"><b>Address:</b> <span id="recCustAddr">N/A</span></p>
+                    <hr style="border:none; border-top:1px dashed #999; margin:5px 0;">
+                    <p style="margin:3px 0; font-size:11px;"><b>Service:</b> <span id="recService"></span></p>
+                    <p style="margin:3px 0; font-size:11px;"><b>Govt. Fee:</b> ₹ <span id="recGovt">0</span></p>
+                    <p style="margin:3px 0; font-size:11px;"><b>Service Charge:</b> ₹ <span id="recCharge">0</span></p>
+
+                    <div style="border-top:1px solid #000; border-bottom:1px solid #000; padding:5px 0; margin:6px 0; display:flex; justify-content:space-between; font-size:13px; font-weight:bold;">
+                        <span>TOTAL PAID:</span>
+                        <span>₹ <span id="recTotal">0</span></span>
+                    </div>
+
+                    <div style="display:flex; justify-content:space-between; align-items:flex-end; margin-top:8px;">
+                        <div>
+                            <p style="margin:3px 0; font-size:11px;"><b>Received By:</b> RIYA MOBILE & CYBERCAFE</p>
+                            <p style="margin:3px 0; font-size:11px; font-weight:bold; color:#15803d;">Status: ✔ PAID (Successful)</p>
+                        </div>
+                        <div style="text-align:center;">
+                            <img id="rec-sign-img" src="" style="display:none; max-height:38px; max-width:115px; object-fit:contain; margin:0 auto 2px auto;">
+                            <div id="rec-sign-line" style="display:none; border-top:1px dashed #334155; font-size:9.5px; padding-top:2px; font-weight:bold;">Authorized Signature</div>
+                        </div>
+                    </div>
+                    <p style="text-align:center; font-size:10.5px; font-weight:bold; margin:8px 0 0 0;">🙏 ধন্যবাদ! আবার আসবেন। 🙏</p>
+                </div>
+
+                <div class="no-print" style="margin-top:12px; display:flex; justify-content:center; gap:8px; flex-wrap:wrap;">
+                    <input type="file" id="upload-sign-input" accept="image/*" style="display:none;" onchange="saveOwnerSign(this)">
+                    <button type="button" onclick="document.getElementById('upload-sign-input').click()" style="background:#0284c7; color:#fff; border:none; padding:8px 12px; border-radius:6px; font-size:12px; font-weight:bold; cursor:pointer;">✍️ Upload / Change Sign</button>
+                    <button type="button" id="btn-remove-sign" onclick="removeOwnerSign()" style="display:none; background:#dc2626; color:#fff; border:none; padding:8px 10px; border-radius:6px; font-size:12px; font-weight:bold; cursor:pointer;">🗑️ Remove</button>
+                    <button type="button" onclick="window.print()" style="background:#2e7d32; color:#fff; border:none; padding:8px 16px; border-radius:6px; font-size:13px; font-weight:bold; cursor:pointer;">🖨️ Print Receipt</button>
+                    <button type="button" onclick="closeQrPopup()" style="background:#1565c0; color:#fff; border:none; padding:8px 18px; border-radius:6px; font-size:13px; font-weight:bold; cursor:pointer;">Done</button>
+                </div>
+            </div>
+        </div>
     </div>
-  </div>
-    </div>
+</div>
     <script>
   let leftForWork = false;
   const qrApi = ["https://api.", "qrserver", ".com/v1/create-qr-code/?size=160x160&data="].join("");
