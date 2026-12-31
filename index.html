@@ -1878,6 +1878,52 @@ loadOwnerSign();
         renderFinalGallery();
     };
 })();
+        // নির্দিষ্ট মোবাইল নম্বর ও অ্যাকাউন্ট স্থায়ীভাবে ডিলিট করার কোড
+document.addEventListener('click', function(e) {
+    if (e.target && e.target.innerText && e.target.innerText.includes('Delete Account')) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+
+        if (confirm("⚠️ আপনি কি নিশ্চিতভাবে এই মোবাইল নম্বরের অ্যাকাউন্টটি স্থায়ীভাবে ডিলিট করতে চান?")) {
+            var u = null;
+            try { u = JSON.parse(localStorage.getItem('riya_user')); } catch (err) {}
+            var targetMob = (u && u.mob) ? u.mob.trim() : "";
+            var targetId = (u && (u.mob || u.email || u.name)) ? (u.mob || u.email || u.name).trim().toLowerCase() : "";
+
+            // ব্রাউজারের সব সেভ করা অ্যাকাউন্ট লিস্ট থেকে ওই নম্বরটি চিরতরে মুছে ফেলা
+            for (var i = 0; i < localStorage.length; i++) {
+                var key = localStorage.key(i);
+                var val = localStorage.getItem(key);
+                if (val && targetMob && val.includes(targetMob)) {
+                    try {
+                        var parsed = JSON.parse(val);
+                        if (Array.isArray(parsed)) {
+                            var updated = parsed.filter(function(item) {
+                                return !(item.mob && item.mob.trim() === targetMob);
+                            });
+                            localStorage.setItem(key, JSON.stringify(updated));
+                        } else if (parsed && parsed.mob && parsed.mob.trim() === targetMob) {
+                            localStorage.removeItem(key);
+                            i--;
+                        }
+                    } catch (ex) {}
+                }
+            }
+
+            // ওই অ্যাকাউন্টের ব্যালেন্স, সিগনেচার, হিস্ট্রি ও ফটো মুছে ফেলা
+            if (targetId) {
+                localStorage.removeItem('riya_bal_' + targetId);
+                localStorage.removeItem('riya_owner_signature_' + targetId);
+                localStorage.removeItem('riya_bal_history_' + targetId);
+                localStorage.removeItem('riya_passport_photos_' + targetId);
+            }
+
+            localStorage.removeItem('riya_user');
+            alert("✅ অ্যাকাউন্ট ও মোবাইল নম্বরটি চিরতরে ডিলিট হয়ে গেছে!");
+            window.location.reload();
+        }
+    }
+}, true);
 </script>
 </body>
 </html>
