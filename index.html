@@ -744,15 +744,25 @@ document.addEventListener('click', resetIdleTimer);
             <span>₹ <span id="recTotal">0</span></span>
           </div>
 
-          <p style="margin:3px 0; font-size:11px;"><b>Received By:</b> <span id="recReceiver"></span></p>
-          <p style="margin:3px 0; font-size:11px; font-weight:bold;">Status: ✔ PAID (Successful)</p>
-          <p style="text-align:center; font-size:10px; margin:8px 0 0 0;">ধন্যবাদ! আবার আসবেন।</p>
+         <div style="display:flex; justify-content:space-between; align-items:flex-end; margin-top:8px;">
+                <div>
+                    <p style="margin:3px 0; font-size:11px;"><b>Received By:</b> RIYA MOBILE & CYBERCAFE</p>
+                    <p style="margin:3px 0; font-size:11px; font-weight:bold; color:#15803d;">Status: ✔ PAID (Successful)</p>
+                </div>
+                <div style="text-align:center;">
+                    <img id="rec-sign-img" src="" style="display:none; max-height:38px; max-width:115px; object-fit:contain; margin:0 auto 2px auto;">
+                    <div id="rec-sign-line" style="display:none; border-top:1px dashed #334155; font-size:9.5px; padding-top:2px; font-weight:bold;">Authorized Signature</div>
+                </div>
+            </div>
+            <p style="text-align:center; font-size:10.5px; font-weight:bold; margin:8px 0 0 0;">🙏 ধন্যবাদ! আবার আসবেন। 🙏</p>
         </div>
 
-        <div class="no-print" style="margin-top:12px; display:flex; justify-content:center; gap:10px;">
-          <button type="button" onclick="window.print()" style="background:#2e7d32; color:#fff; border:none; padding:8px 18px; border-radius:6px; font-weight:bold; cursor:pointer;">🖨️ Print Receipt</button>
-          <button type="button" onclick="closeQrPopup()" style="background:#1565c0; color:#fff; border:none; padding:8px 20px; border-radius:6px; font-weight:bold; cursor:pointer;">Done</button>
-        </div>
+        <div class="no-print" style="margin-top:12px; display:flex; justify-content:center; gap:8px; flex-wrap:wrap;">
+            <input type="file" id="upload-sign-input" accept="image/*" style="display:none;" onchange="saveOwnerSign(this)">
+            <button type="button" onclick="document.getElementById('upload-sign-input').click()" style="background:#0284c7; color:#fff; border:none; padding:8px 12px; border-radius:6px; font-size:12px; font-weight:bold; cursor:pointer;">✍️ Upload / Change Sign</button>
+            <button type="button" id="btn-remove-sign" onclick="removeOwnerSign()" style="display:none; background:#dc2626; color:#fff; border:none; padding:8px 10px; border-radius:6px; font-size:12px; font-weight:bold; cursor:pointer;">🗑️ Remove</button>
+            <button type="button" onclick="window.print()" style="background:#2e7d32; color:#fff; border:none; padding:8px 16px; border-radius:6px; font-size:13px; font-weight:bold; cursor:pointer;">🖨️ Print Receipt</button>
+            <button type="button" onclick="closeQrPopup()" style="background:#1565c0; color:#fff; border:none; padding:8px 18px; border-radius:6px; font-size:13px; font-weight:bold; cursor:pointer;">Done</button>
       </div>
     </div>
   </div>
